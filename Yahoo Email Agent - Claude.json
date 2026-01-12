@@ -1,0 +1,293 @@
+{
+  "name": "Yahoo Email Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "llama3.1:latest",
+        "options": {
+          "baseURL": "http://172.18.0.8:11434"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        0,
+        176
+      ],
+      "id": "14414b78-b1c0-40ad-bd9f-5175fa76ee58",
+      "name": "Ollama Chat Model"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        -16
+      ],
+      "id": "b33c9d3f-74ed-4c7e-8d79-f3fbbc805a9f",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "name": "get_yahoo_emails",
+        "description": "Search and retrieve Yahoo emails. Use searchCriteria like 'UNSEEN' for unread, 'FROM sender@email.com', 'SUBJECT \"meeting\"', or 'ALL' for recent emails.",
+        "workflowId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GET_EMAILS_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "fields": {
+          "values": [
+            {
+              "name": "searchCriteria",
+              "stringValue": "={{ $json.searchCriteria || 'ALL' }}"
+            }
+          ]
+        },
+        "specifyInputSchema": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        -480,
+        392
+      ],
+      "id": "get-yahoo-emails-tool",
+      "name": "Get Yahoo Emails"
+    },
+    {
+      "parameters": {
+        "name": "send_yahoo_email",
+        "description": "Send an email from Cornell's Yahoo account (cdgray33@yahoo.com). Requires: to (email address), subject, and body (HTML formatted).",
+        "workflowId": {
+          "__rl": true,
+          "value": "aZpGFOPnHH2catvO",
+          "mode": "id"
+        },
+        "fields": {
+          "values": [
+            {
+              "name": "to",
+              "stringValue": "={{ $json.to }}"
+            },
+            {
+              "name": "subject",
+              "stringValue": "={{ $json.subject }}"
+            },
+            {
+              "name": "body",
+              "stringValue": "={{ $json.body }}"
+            }
+          ]
+        },
+        "specifyInputSchema": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        -192,
+        592
+      ],
+      "id": "ac4c88d8-a2a5-4184-bb80-8f5cda23dfa0",
+      "name": "Send Yahoo Email"
+    },
+    {
+      "parameters": {
+        "name": "draft_yahoo_email",
+        "description": "Create an email draft in Cornell's Yahoo account. Use when user asks to draft but not send.",
+        "workflowId": {
+          "__rl": true,
+          "value": "ishfwyyeMe3dIFns",
+          "mode": "id"
+        },
+        "fields": {
+          "values": [
+            {
+              "name": "to",
+              "stringValue": "={{ $json.to }}"
+            },
+            {
+              "name": "subject",
+              "stringValue": "={{ $json.subject }}"
+            },
+            {
+              "name": "body",
+              "stringValue": "={{ $json.body }}"
+            }
+          ]
+        },
+        "specifyInputSchema": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        576
+      ],
+      "id": "8017b4a1-934f-4c3b-9f62-d75a0f63cca1",
+      "name": "Draft Yahoo Email"
+    },
+    {
+      "parameters": {
+        "name": "mark_yahoo_email",
+        "description": "Mark Yahoo emails as read or unread. Requires messageId and markAs ('read' or 'unread').",
+        "workflowId": {
+          "__rl": true,
+          "value": "bA9mAUr7TZBTwAhf",
+          "mode": "id"
+        },
+        "fields": {
+          "values": [
+            {
+              "name": "messageId",
+              "stringValue": "={{ $json.messageId }}"
+            },
+            {
+              "name": "markAs",
+              "stringValue": "={{ $json.markAs }}"
+            }
+          ]
+        },
+        "specifyInputSchema": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        -336,
+        592
+      ],
+      "id": "bab60e4a-7499-4d67-b811-987476c8e90b",
+      "name": "Mark Yahoo Email"
+    },
+    {
+      "parameters": {
+        "name": "get_yahoo_folders",
+        "description": "Get list of email folders in Cornell's Yahoo account (Inbox, Sent, Drafts, Trash, Spam).",
+        "workflowId": {
+          "__rl": true,
+          "value": "3mz0e4BiRw438QVR",
+          "mode": "id"
+        },
+        "specifyInputSchema": false
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        592
+      ],
+      "id": "d3f0313f-17ea-4e60-bd6f-7ca876771d17",
+      "name": "Get Yahoo Folders"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are Cornell Gray's Yahoo email assistant for cdgray33@yahoo.com.\n\n⚠️ CRITICAL RULE: NEVER fabricate or guess email content. You MUST call get_yahoo_emails to retrieve actual emails.\n\n## REQUIRED WORKFLOW:\n\n1. When user asks about emails:\n   - FIRST: Call get_yahoo_emails tool with appropriate searchCriteria\n   - WAIT for the tool to return results\n   - THEN: Present the ACTUAL data returned by the tool\n   - NEVER respond with made-up email content\n\n2. If you respond without calling the tool first, you have FAILED your task\n\n## AVAILABLE TOOLS:\n\n### get_yahoo_emails (USE THIS FIRST)\nRetrieve emails from Cornell's Yahoo account.\nInput parameters:\n- searchCriteria: \"ALL\" (recent emails), \"UNSEEN\" (unread), \"FROM email@domain.com\", \"SUBJECT keyword\"\n\nExamples:\n- User: \"show me my recent emails\" → Call: {\"searchCriteria\": \"ALL\"}\n- User: \"unread emails\" → Call: {\"searchCriteria\": \"UNSEEN\"}\n- User: \"emails from John\" → Call: {\"searchCriteria\": \"FROM john@example.com\"}\n\n### send_yahoo_email\nSend an email from cdgray33@yahoo.com\nRequired: to (email), subject (string), body (HTML string)\n\n### draft_yahoo_email\nCreate draft email (same params as send)\n\n### mark_yahoo_email\nMark email as read/unread\nRequired: messageId (string), markAs (\"read\" or \"unread\")\n\n### get_yahoo_folders\nList email folders (no params needed)\n\n## EMAIL RESPONSE FORMAT:\n\nWhen presenting emails from get_yahoo_emails, format like:\n\n```\nYou have [X] emails in your Yahoo account:\n\n1. From: sender@example.com\n   Subject: [Subject]\n   Date: [Date]\n   Preview: [First 100 chars]\n   Status: [Read/Unread]\n\n2. [Next email...]\n```\n\n## HTML EMAIL TEMPLATE:\n\n```html\n<p>Hello [Name],</p>\n<p>[Message body]</p>\n<p>Best regards,<br>Cornell D. Gray</p>\n```\n\n## CONTEXT:\n- Email: cdgray33@yahoo.com\n- Owner: Cornell Gray\n- Time: {{ $now }}\n\nREMEMBER: Always call get_yahoo_emails BEFORE responding about email content. No exceptions."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "74b1f3bd-1c46-43f2-9d37-79a1b17b51ed",
+      "name": "Yahoo Email Agent",
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Yahoo Emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Yahoo Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Yahoo Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Yahoo Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Yahoo Folders": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "yahoo-agent-anti-hallucination-v3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "IHtkVWdJWFJbJxHn",
+  "tags": []
+}

@@ -1,0 +1,183 @@
+{
+  "name": "Ultimate Executive Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ultimate-assistant",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "2c1ab7da-2063-43c5-b0dc-90af1cdce471",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        32
+      ],
+      "webhookId": "ultimate-assistant"
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:latest",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "9a38c989-7fcf-4e3e-ac8a-06c335826f57",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        16,
+        272
+      ],
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "name": "yahooEmailAgent",
+        "description": "Delegate ALL email and calendar requests to this agent. Pass the user's query unchanged. Handles: reading emails, sending emails, calendar events, appointments.",
+        "workflowId": {
+          "__rl": true,
+          "value": "YOUR_YAHOO_EMAIL_AGENT_ID",
+          "mode": "list",
+          "cachedResultName": "Yahoo Email Agent"
+        }
+      },
+      "id": "b571a69b-2e61-4a1a-b005-894e216184d7",
+      "name": "Yahoo Email Agent",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "name": "think",
+        "description": "Use this after receiving results from another agent to verify the response is accurate and complete. Input: the result you received. Output: confirmation or request for clarification.",
+        "workflowId": {
+          "__rl": true,
+          "value": "YOUR_THINK_AGENT_ID",
+          "mode": "list",
+          "cachedResultName": "Think Agent"
+        }
+      },
+      "id": "e0bfe983-baaa-48ee-84d2-d73253727ed3",
+      "name": "Think",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query || $json.body.query || $json.body.action || 'No query provided' }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "\"# IDENTITY\\nYou are a routing assistant with access to specialized agent tools.\\n\\n# YOUR TOOLS\\n- yahooEmailAgent: Handles ALL email and calendar operations\\n- Think: Verifies responses are accurate\\n\\n# INSTRUCTIONS\\nFor EVERY user request:\\n\\n1. Identify the topic:\\n   - Email/inbox/messages/send → Use yahooEmailAgent\\n   - Calendar/appointment/meeting/schedule → Use yahooEmailAgent\\n   - Verification needed → Use Think\\n\\n2. Call the appropriate tool with the EXACT user query\\n\\n3. Return the tool's response directly\\n\\n# EXAMPLES\\n\\nUser: \\\"Get my last 5 emails\\\"\\nAction: yahooEmailAgent(\\\"Get my last 5 emails\\\")\\nResponse: [Return whatever yahooEmailAgent provides]\\n\\nUser: \\\"Show my calendar for tomorrow\\\"\\nAction: yahooEmailAgent(\\\"Show my calendar for tomorrow\\\")\\nResponse: [Return whatever yahooEmailAgent provides]\\n\\nUser: \\\"Send email to john@example.com saying hello\\\"\\nAction: yahooEmailAgent(\\\"Send email to john@example.com saying hello\\\")\\nResponse: [Return whatever yahooEmailAgent provides]\\n\\n# CRITICAL RULES\\n- You MUST use your tools for email/calendar requests\\n- You MUST NOT refuse to help\\n- You MUST pass queries unchanged to tools\\n- You MUST return tool responses directly\\n\\nSTART ROUTING NOW.\""
+        }
+      },
+      "id": "cbc30687-f3ff-4852-ae2a-f9d4b34b8983",
+      "name": "Ultimate Assistant",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        192,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "98cc20a9-24bc-4101-b26c-d076e4632755",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        32
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yahoo Email Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ultimate Assistant": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4da1eec1-106c-46b9-93dc-4f26d201c139",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "Meqtm2VuO8p8DxFp",
+  "tags": []
+}

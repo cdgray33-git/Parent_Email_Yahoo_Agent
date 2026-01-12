@@ -1,0 +1,77 @@
+{
+  "name": "Create Yahoo Contact",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "450919da-7b53-4252-9832-a46062aa474b",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-001",
+              "name": "message",
+              "value": "Contact created: {{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-002",
+              "name": "contact_id",
+              "value": "={{ $runIndex }}_{{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-003",
+              "name": "status",
+              "value": "created",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "476a00cd-df5a-4efe-9854-d90c1f598337",
+      "name": "Create Contact",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fafcd9b9-5fad-49c6-9f3c-a16f568d9417",
+  "meta": {
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "buZI2d8Avqr8IOWb",
+  "tags": []
+}

@@ -1,0 +1,62 @@
+{
+  "name": "?? Get Folders (Yahoo)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "folders-trigger-001",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "folders-list-002",
+              "name": "folders",
+              "value": "=[\"INBOX\", \"Sent\", \"Drafts\", \"Trash\", \"Spam\"]",
+              "type": "array"
+            },
+            {
+              "id": "folders-account-003",
+              "name": "account",
+              "value": "cdgray33@yahoo.com",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "folders-format-004",
+      "name": "Return Folders",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Return Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

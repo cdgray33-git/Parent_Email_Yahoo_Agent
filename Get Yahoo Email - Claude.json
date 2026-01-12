@@ -1,0 +1,85 @@
+{
+  "name": "📥 Get Yahoo Emails",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-get-emails",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "format": "resolved",
+        "simplifyOutput": true,
+        "options": {
+          "customEmailConfig": "={{ $json.searchCriteria || 'ALL' }}",
+          "downloadAttachments": false
+        }
+      },
+      "id": "search-emails",
+      "name": "Search Yahoo Emails",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        600,
+        300
+      ],
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format emails for LLM consumption\nconst emails = $input.all();\n\nconst formatted = emails.map((item, index) => ({\n  index: index + 1,\n  messageId: item.json.uid || item.json.id,\n  from: item.json.from?.text || item.json.from,\n  to: item.json.to?.text || item.json.to,\n  subject: item.json.subject,\n  date: item.json.date,\n  textContent: item.json.text?.substring(0, 500) || item.json.textPlain?.substring(0, 500) || '',\n  hasAttachments: item.json.attachments?.length > 0 || false,\n  flags: item.json.flags || [],\n  isRead: item.json.flags?.includes('\\\\Seen') || false\n}));\n\nreturn { \n  json: {\n    emails: formatted,\n    totalCount: formatted.length,\n    account: 'cdgray33@yahoo.com',\n    searchCriteria: $('Execute Workflow Trigger').item.json.searchCriteria || 'ALL'\n  }\n};"
+      },
+      "id": "format-emails",
+      "name": "Format Email Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search Yahoo Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Yahoo Emails": {
+      "main": [
+        [
+          {
+            "node": "Format Email Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "yahoo-get-emails-v1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

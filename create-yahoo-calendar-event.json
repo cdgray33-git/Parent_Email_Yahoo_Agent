@@ -1,0 +1,64 @@
+{
+  "name": "?? Create Calendar Event",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-001",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-001",
+              "name": "message",
+              "value": "Event created: {{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-002",
+              "name": "event_id",
+              "value": "={{ $runIndex }}_{{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-003",
+              "name": "status",
+              "value": "created",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "create-002",
+      "name": "Create Event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

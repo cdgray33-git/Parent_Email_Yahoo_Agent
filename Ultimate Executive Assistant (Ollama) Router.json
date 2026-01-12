@@ -1,0 +1,321 @@
+# executive_agent.py - Complete Query Translator for n8n Parent Agent
+
+from fastapi import FastAPI, HTTPException, Request
+from pydantic import BaseModel, Field
+from typing import Optional, Dict, Any
+import httpx
+import logging
+from datetime import datetime
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+# Initialize FastAPI
+app = FastAPI(
+    title="Ultimate Executive Assistant - Query Translator",
+    description="Translates function calls to natural language queries for n8n parent agent",
+    version="2.0.0"
+)
+
+# Configuration
+N8N_WEBHOOK = "http://n8n.enterprise.lab/webhook/ultimate-assistant"
+TIMEOUT_SECONDS = 120.0
+
+# ============================================================================
+# REQUEST/RESPONSE MODELS
+# ============================================================================
+
+class ToolCall(BaseModel):
+    """OpenAI-style tool call from Llama"""
+    name: str = Field(..., description="Tool/function name")
+    arguments: Dict[str, Any] = Field(default_factory=dict, description="Function arguments")
+
+class QueryRequest(BaseModel):
+    """Direct natural language query"""
+    query: str = Field(..., description="User's natural language request")
+    context: Optional[Dict[str, Any]] = Field(default=None, description="Optional context (user_id, session, etc)")
+
+class HealthResponse(BaseModel):
+    """Health check response"""
+    status: str
+    role: str
+    timestamp: str
+    n8n_webhook: str
+
+# ============================================================================
+# TOOL TO QUERY TRANSLATION MAPPINGS
+# ============================================================================
+
+def get_recent_emails_query(args: dict) -> str:
+    """Translate get_recent_emails to natural language"""
+    max_results = args.get('max_results', 10)
+    folder = args.get('folder', 'inbox')
+    return f"Get my last {max_results} emails from {folder} in my Yahoo account"
+
+def send_email_query(args: dict) -> str:
+    """Translate send_email to natural language"""
+    to = args.get('to', '')
+    subject = args.get('subject', '')
+    body = args.get('body', '')
+    return f"Send an email to {to} with subject '{subject}' and message: {body}"
+
+def search_calendar_query(args: dict) -> str:
+    """Translate search_calendar to natural language"""
+    start = args.get('start_date', 'today')
+    end = args.get('end_date', 'next week')
+    return f"Search my Yahoo calendar for events from {start} to {end}"
+
+def create_calendar_event_query(args: dict) -> str:
+    """Translate create_calendar_event to natural language"""
+    title = args.get('title', 'Untitled Event')
+    date = args.get('date', 'today')
+    time = args.get('time', '')
+    duration = args.get('duration', '1 hour')
+    location = args.get('location', '')
+    
+    query = f"Create a calendar event titled '{title}' on {date}"
+    if time:
+        query += f" at {time}"
+    query += f" for {duration}"
+    if location:
+        query += f" at location {location}"
+    return query
+
+def get_current_time_query(args: dict) -> str:
+    """Translate get_current_time to natural language"""
+    return "What is the current date and time?"
+
+# Tool mapping dictionary
+TOOL_TO_QUERY = {
+    "get_recent_emails": get_recent_emails_query,
+    "send_email": send_email_query,
+    "search_calendar": search_calendar_query,
+    "create_calendar_event": create_calendar_event_query,
+    "get_current_time": get_current_time_query,
+}
+
+# ============================================================================
+# N8N COMMUNICATION
+# ============================================================================
+
+async def call_n8n_parent(query: str, context: Optional[Dict] = None) -> dict:
+    """
+    Forward query to n8n parent agent webhook
+    
+    Args:
+        query: Natural language query string
+        context: Optional context dictionary (user_id, session, etc)
+    
+    Returns:
+        Response from n8n parent agent
+    
+    Raises:
+        HTTPException: If n8n call fails
+    """
+    payload = {"query": query}
+    if context:
+        payload["context"] = context
+    
+    logger.info(f"Sending to n8n: {payload}")
+    
+    try:
+        async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
+            response = await client.post(
+                N8N_WEBHOOK,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "Executive-Agent/2.0"
+                }
+            )
+            response.raise_for_status()
+            result = response.json()
+            logger.info(f"n8n response: {result}")
+            return result
+            
+    except httpx.TimeoutException:
+        logger.error(f"n8n webhook timeout after {TIMEOUT_SECONDS}s")
+        raise HTTPException(
+            status_code=504,
+            detail=f"n8n parent agent did not respond within {TIMEOUT_SECONDS} seconds"
+        )
+    except httpx.HTTPStatusError as e:
+        logger.error(f"n8n HTTP error: {e.response.status_code} - {e.response.text}")
+        raise HTTPException(
+            status_code=e.response.status_code,
+            detail=f"n8n parent agent error: {e.response.text}"
+        )
+    except Exception as e:
+        logger.error(f"Unexpected error calling n8n: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to reach n8n parent agent: {str(e)}"
+        )
+
+# ============================================================================
+# API ENDPOINTS
+# ============================================================================
+
+@app.post("/api/tool")
+async def handle_tool_call(tool: ToolCall):
+    """
+    Handle OpenAI-style function calls from Llama
+    
+    This endpoint receives structured function calls and translates them
+    to natural language queries for the n8n parent agent.
+    
+    Example:
+        POST /api/tool
+        {
+            "name": "get_recent_emails",
+            "arguments": {"max_results": 4}
+        }
+    """
+    logger.info(f"Received tool call: {tool.name}")
+    logger.debug(f"Tool arguments: {tool.arguments}")
+    
+    # Check if tool exists
+    if tool.name not in TOOL_TO_QUERY:
+        logger.warning(f"Unknown tool requested: {tool.name}")
+        raise HTTPException(
+            status_code=404,
+            detail=f"Tool '{tool.name}' not found. Available tools: {list(TOOL_TO_QUERY.keys())}"
+        )
+    
+    try:
+        # Translate function call to natural language query
+        query_builder = TOOL_TO_QUERY[tool.name]
+        query = query_builder(tool.arguments)
+        logger.info(f"Translated '{tool.name}' to query: {query}")
+        
+        # Forward to n8n parent agent
+        result = await call_n8n_parent(query)
+        
+        return {
+            "success": True,
+            "tool": tool.name,
+            "query": query,
+            "result": result
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error processing tool call: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to process tool call: {str(e)}"
+        )
+
+@app.post("/api/query")
+async def handle_query(request: QueryRequest):
+    """
+    Handle direct natural language queries
+    
+    This endpoint receives queries that are already in natural language
+    and forwards them directly to the n8n parent agent.
+    
+    Example:
+        POST /api/query
+        {
+            "query": "Get my last 5 emails from Yahoo",
+            "context": {"user_id": "123"}
+        }
+    """
+    logger.info(f"Received direct query: {request.query}")
+    
+    try:
+        # Forward directly to n8n (already in natural language)
+        result = await call_n8n_parent(request.query, request.context)
+        
+        return {
+            "success": True,
+            "query": request.query,
+            "result": result
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error processing query: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to process query: {str(e)}"
+        )
+
+@app.get("/health", response_model=HealthResponse)
+async def health_check():
+    """
+    Health check endpoint
+    
+    Returns current status and configuration of the executive agent.
+    """
+    return HealthResponse(
+        status="healthy",
+        role="query_translator",
+        timestamp=datetime.utcnow().isoformat(),
+        n8n_webhook=N8N_WEBHOOK
+    )
+
+@app.get("/tools")
+async def list_tools():
+    """
+    List available tools
+    
+    Returns a list of all tools that can be called via /api/tool endpoint.
+    """
+    return {
+        "available_tools": list(TOOL_TO_QUERY.keys()),
+        "count": len(TOOL_TO_QUERY),
+        "endpoint": "/api/tool"
+    }
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Global exception handler for unhandled errors"""
+    logger.error(f"Unhandled exception: {str(exc)}", exc_info=True)
+    return {
+        "error": "Internal server error",
+        "detail": str(exc),
+        "path": str(request.url)
+    }
+
+# ============================================================================
+# APPLICATION STARTUP
+# ============================================================================
+
+@app.on_event("startup")
+async def startup_event():
+    """Log startup information"""
+    logger.info("=" * 60)
+    logger.info("Executive Agent - Query Translator Starting")
+    logger.info("=" * 60)
+    logger.info(f"Role: Query Translation Layer")
+    logger.info(f"n8n Parent Webhook: {N8N_WEBHOOK}")
+    logger.info(f"Available Tools: {len(TOOL_TO_QUERY)}")
+    logger.info(f"Timeout: {TIMEOUT_SECONDS}s")
+    logger.info("=" * 60)
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Log shutdown information"""
+    logger.info("Executive Agent shutting down")
+
+# ============================================================================
+# MAIN ENTRY POINT
+# ============================================================================
+
+if __name__ == "__main__":
+    import uvicorn
+    
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=8051,
+        log_level="info",
+        access_log=True
+    )

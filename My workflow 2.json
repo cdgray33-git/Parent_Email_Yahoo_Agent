@@ -1,0 +1,16 @@
+{
+  "name": "My workflow 2",
+  "nodes": [],
+  "pinData": {},
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "555086ef-1880-4dff-bdb0-0c492467a529",
+  "meta": {
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "hTsfrqRoKoXPYiIR",
+  "tags": []
+}

@@ -1,0 +1,149 @@
+{
+  "name": "📧 Get Yahoo Emails 2026",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "user"
+            },
+            {
+              "name": "provider"
+            },
+            {
+              "name": "folder"
+            },
+            {
+              "name": "searchCriteria"
+            },
+            {
+              "name": "limit"
+            }
+          ]
+        },
+        "inputSource": "passthrough"
+      },
+      "id": "execute-trigger-001",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "boolean": [
+            {
+              "name": "run",
+              "value": true
+            }
+          ]
+        }
+      },
+      "id": "bootstrap-set-001",
+      "name": "Bootstrap Run",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        150,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mailbox": "={{ json.folder || 'INBOX' }}",
+        "searchCriteria": "={{ json.searchCriteria || 'ALL' }}",
+        "options": {
+          "limit": "={{ json.limit || 10 }}"
+        }
+      },
+      "id": "imap-search-001",
+      "name": "Search Yahoo Emails",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        350,
+        100
+      ],
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "emails-001",
+              "name": "emails",
+              "value": "={{ json }}",
+              "type": "array"
+            },
+            {
+              "id": "account-002",
+              "name": "account",
+              "value": "cdgray33@yahoo.com",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-output-001",
+      "name": "Format Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Bootstrap Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bootstrap Run": {
+      "main": [
+        [
+          {
+            "node": "Search Yahoo Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Yahoo Emails": {
+      "main": [
+        [
+          {
+            "node": "Format Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

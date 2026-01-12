@@ -1,0 +1,127 @@
+{
+  "name": "📧Yahoo IMAP Poller",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "searchCriteria": "UNSEEN",
+        "options": {
+          "limit": 10
+        }
+      },
+      "id": "imap-trigger-1",
+      "name": "Email Trigger (IMAP)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        240,
+        200
+      ],
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a_id",
+              "name": "id",
+              "value": "={{ $json.messageId || $json.uid || $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "a_from",
+              "name": "from",
+              "value": "={{ $json.from?.address || ($json.from && $json.from[0]?.address) || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a_to",
+              "name": "to",
+              "value": "={{ $json.to || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a_subject",
+              "name": "subject",
+              "value": "={{ $json.subject || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a_date",
+              "name": "date",
+              "value": "={{ $json.date || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a_snippet",
+              "name": "snippet",
+              "value": "={{ $json.textPlain || $json.preview || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a_raw",
+              "name": "raw",
+              "value": "={{ $json }}",
+              "type": "json"
+            }
+          ]
+        }
+      },
+      "id": "set-normalize-1",
+      "name": "Normalize Email",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": "ARWYgLY1h1cwXKql",
+        "options": {
+          "waitForCompletion": true
+        }
+      },
+      "id": "exec-get-1",
+      "name": "Call Get Yahoo Emails",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Normalize Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Email": {
+      "main": [
+        [
+          {
+            "node": "Call Get Yahoo Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

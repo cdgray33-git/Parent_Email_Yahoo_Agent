@@ -1,0 +1,136 @@
+{
+  "name": "?? Email Service Gateway � Yahoo",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "090adcad-7a25-43bd-b78d-ed9d1c670dc3",
+      "name": "Gateway Input",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -720,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "operation",
+              "value": "={{$json.operation}}",
+              "type": "string",
+              "id": "3c79b70b-66d5-42a1-be26-4f285a122ffc"
+            },
+            {
+              "name": "params",
+              "value": "=={{ $json.params }}",
+              "type": "object",
+              "id": "c930c3c0-2e2a-4651-aa82-08b87d529e72"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "297f438a-8fe1-42d6-92a1-122e671e8b0d",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -496,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "value1": "={{$json.operation}}"
+      },
+      "id": "13add38c-a86c-46b7-a1df-45c8a73cba08",
+      "name": "Route by Operation",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": "VW9geptSKqoEIpTh",
+        "options": {}
+      },
+      "id": "0723f90e-f7f2-423e-b0d2-6e18a260d423",
+      "name": "?? Get Yahoo Emails",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": "3mz0e4BiRw438QVR",
+        "options": {}
+      },
+      "id": "b37fdc3f-b985-41c8-b8cc-1478fb004c70",
+      "name": "?? Get Yahoo Folders",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    response: {\n      success: false,\n      error: 'Unsupported Yahoo operation',\n      operation: $json.operation\n    }\n  }\n};"
+      },
+      "id": "383ab487-8df4-4a52-9cc9-b9b5ded427e3",
+      "name": "Unsupported Operation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        368
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gateway Input": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Route by Operation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cb23ccbf-4ecb-4d9f-8acf-6e38b57d07e4",
+  "meta": {
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "UWLvN0cI817sbFiN",
+  "tags": []
+}

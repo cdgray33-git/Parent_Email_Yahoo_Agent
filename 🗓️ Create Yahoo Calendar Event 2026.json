@@ -1,0 +1,98 @@
+{
+  "name": "🗓️ Create Yahoo Calendar Event 2026",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "user"
+            },
+            {
+              "name": "provider"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "date"
+            },
+            {
+              "name": "description"
+            }
+          ]
+        }
+      },
+      "id": "45f41922-11bc-47ef-a42b-8a6d5f86834d",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-001",
+              "name": "message",
+              "value": "={{ `Event created: ${$json.title}` }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-002",
+              "name": "event_id",
+              "value": "={{ `${$runIndex}_${$now.toISO()}` }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-003",
+              "name": "status",
+              "value": "created",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "options": {},
+      "id": "bf7c930f-bb2c-42aa-b8cb-334bc9c2af38",
+      "name": "Create Event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a5f37693-0234-4a3a-845c-b6a4535724c1",
+  "meta": {
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "NgTsOtomoG93ZkVS",
+  "tags": []
+}

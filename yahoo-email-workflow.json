@@ -1,0 +1,79 @@
+{
+  "name": "Yahoo Email Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "yahoo-email-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        250,
+        300
+      ],
+      "webhookId": "yahoo-email-agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process incoming webhook request\nconst action = $input.item.json.body.action || 'get_recent';\nconst maxResults = $input.item.json.body.max_results || 10;\n\n// Mock response for now - replace with actual Yahoo API calls\nif (action === 'get_recent') {\n  return {\n    json: {\n      success: true,\n      action: action,\n      emails: [\n        {\n          id: '1',\n          from: 'example@test.com',\n          subject: 'Test Email',\n          snippet: 'This is a test email',\n          received: new Date().toISOString()\n        }\n      ],\n      count: 1\n    }\n  };\n} else if (action === 'send') {\n  return {\n    json: {\n      success: true,\n      action: action,\n      message: 'Email sent successfully',\n      to: $input.item.json.body.to,\n      subject: $input.item.json.body.subject\n    }\n  };\n}\n\nreturn {\n  json: {\n    success: false,\n    error: 'Unknown action: ' + action\n  }\n};"
+      },
+      "name": "Process Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        650,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Process Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2024-12-22T05:15:00.000Z",
+  "versionId": "1"
+}

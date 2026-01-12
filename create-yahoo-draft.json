@@ -1,0 +1,96 @@
+{
+  "name": "?? Create Draft (Yahoo)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "draft-trigger-001",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "smtp",
+        "fromEmail": "cdgray33@yahoo.com",
+        "toEmail": "cdgray33@yahoo.com",
+        "subject": "=[DRAFT] {{ $json.subject }}",
+        "emailType": "text",
+        "message": "=DRAFT EMAIL\n\nTo: {{ $json.to }}\nSubject: {{ $json.subject }}\n\n{{ $json.body }}",
+        "options": {}
+      },
+      "id": "draft-send-002",
+      "name": "Send Draft to Self",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        600,
+        300
+      ],
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "draft-status-003",
+              "name": "status",
+              "value": "draft_created",
+              "type": "string"
+            },
+            {
+              "id": "draft-note-004",
+              "name": "note",
+              "value": "Draft saved as email to self with [DRAFT] prefix",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "draft-format-005",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send Draft to Self",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Draft to Self": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

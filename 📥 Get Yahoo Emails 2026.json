@@ -1,0 +1,114 @@
+{
+  "name": "📧 Get Yahoo Emails 2026",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "folder"
+            },
+            {
+              "name": "searchCriteria"
+            },
+            {
+              "name": "limit"
+            }
+          ]
+        }
+      },
+      "id": "6fda5eff-f6c8-4e74-81fa-043703a03e4f",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        16,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mailbox": "={{ $json.folder || 'INBOX' }}",
+        "searchCriteria": "={{ $json.searchCriteria || 'ALL' }}",
+        "options": {
+          "limit": "={{ $json.limit || 10 }}"
+        }
+      },
+      "id": "fa9bc003-bb54-40bf-b742-ca2a5705ee33",
+      "name": "Search Yahoo Emails",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-001",
+              "name": "emails",
+              "value": "={{ $json }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-002",
+              "name": "account",
+              "value": "cdgray33@yahoo.com",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "598eb6fa-50a8-442e-b6d7-6bba24d71879",
+      "name": "Format Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Search Yahoo Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Yahoo Emails": {
+      "main": [
+        [
+          {
+            "node": "Format Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "",
+  "tags": []
+}

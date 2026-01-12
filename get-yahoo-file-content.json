@@ -1,0 +1,64 @@
+{
+  "name": "?? Get File Content",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-001",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-001",
+              "name": "message",
+              "value": "File content retrieved for: {{ $json.file_id }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-002",
+              "name": "content",
+              "value": "Sample file content here",
+              "type": "string"
+            },
+            {
+              "id": "assign-003",
+              "name": "file_name",
+              "value": "={{ $json.file_id }}.txt",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-002",
+      "name": "Get File Content",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get File Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

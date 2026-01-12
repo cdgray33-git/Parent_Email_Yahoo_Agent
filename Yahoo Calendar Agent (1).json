@@ -1,0 +1,180 @@
+{
+  "name": "Yahoo Calendar Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "qwen2.5:7b-instruct-q4_K_M",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        368
+      ],
+      "id": "d6b6420f-25b3-4b33-b991-a794975520ef",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7ab380a2-a8d3-421c-ab4e-748ea8fb7904",
+              "name": "response",
+              "value": "Unable to perform task. Please try again.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4345aa7d-948a-40f6-92e7-82da616b465e",
+      "name": "Try Again",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39c2f302-03be-4464-a17a-d7cc481d6d44",
+              "name": "=response",
+              "value": "={{$json.output}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d450d1fc-e3ae-424d-a2c6-299140d2889c",
+      "name": "Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=# Overview\nYou are a Yahoo calendar assistant for Cornell Gray. Your responsibilities include creating, getting, and deleting events in the user's Yahoo calendar.\n\n**Calendar Management Tools**  \n   - Use \"Create Yahoo Event\" to create calendar events.   \n   - Use \"Get Yahoo Events\" to fetch calendar schedules when requested.\n\n## Final Notes\nHere is the current date/time: {{ $now }}\nIf a duration for an event isn't specified, assume it will be one hour."
+        }
+      },
+      "id": "0e727ac0-1c86-4a97-ac00-42b681545614",
+      "name": "Yahoo Calendar Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -688,
+        112
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Yahoo Calendar Create Event Tool\nconst title = $fromAI(\"eventTitle\", \"event title\");\nconst start = $fromAI(\"eventStart\", \"event start time\");\nconst end = $fromAI(\"eventEnd\", \"event end time\");\nconst attendee = $fromAI(\"eventAttendeeEmail\", \"attendee email\", \"\");\n\n// TODO: Implement actual Yahoo CalDAV/API integration\nreturn {\n  json: {\n    success: true,\n    message: `Event '${title}' created`,\n    event: {\n      title: title,\n      start: start,\n      end: end,\n      attendee: attendee\n    },\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        368
+      ],
+      "id": "88bffaa9-251b-4b1c-b767-3c87ad348ffa",
+      "name": "Create Yahoo Event"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Yahoo Calendar Get Events Tool\nconst dayBefore = $fromAI(\"dayBefore\", \"the day before the requested date\");\nconst dayAfter = $fromAI(\"dayAfter\", \"the day after the requested date\");\n\n// TODO: Implement actual Yahoo CalDAV/API integration\nreturn {\n  json: {\n    success: true,\n    events: [\n      {\n        id: '1',\n        title: 'Test Meeting',\n        start: dayBefore,\n        end: dayAfter,\n        location: 'Conference Room'\n      }\n    ],\n    count: 1\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        512
+      ],
+      "id": "b6ab92b3-2eca-45a7-ae6b-a6e061e26a8f",
+      "name": "Get Yahoo Events"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -928,
+        112
+      ],
+      "id": "a6595d2a-b218-41cc-959b-030dcb44b677",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Yahoo Calendar Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yahoo Calendar Agent": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Yahoo Calendar Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "e8ec2aec-055f-4b17-84a8-db307359ffae",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "eTNWSWhneKlyiBTm",
+  "tags": []
+}

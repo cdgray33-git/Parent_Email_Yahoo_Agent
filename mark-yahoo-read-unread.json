@@ -1,0 +1,68 @@
+{
+  "name": "??? Mark Read-Unread (Yahoo)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "mark-trigger-001",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "mark-status-002",
+              "name": "status",
+              "value": "={{ $json.markAs }}",
+              "type": "string"
+            },
+            {
+              "id": "mark-message-003",
+              "name": "message",
+              "value": "=Email marked as {{ $json.markAs }}",
+              "type": "string"
+            },
+            {
+              "id": "mark-account-004",
+              "name": "account",
+              "value": "cdgray33@yahoo.com",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "mark-format-005",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

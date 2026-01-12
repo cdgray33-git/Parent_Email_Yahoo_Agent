@@ -1,0 +1,4 @@
+Importing 1 workflows...
+An error occurred while importing workflows. See log messages for details.
+null value in column "workflowId" of relation "workflow_publish_history" violates not-null constraint
+null value in column "workflowId" of relation "workflow_publish_history" violates not-null constraint

@@ -1,0 +1,102 @@
+{
+  "name": "?? Reply to Email (Yahoo)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "reply-trigger-001",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "smtp",
+        "fromEmail": "cdgray33@yahoo.com",
+        "toEmail": "={{ $json.replyTo }}",
+        "subject": "=Re: {{ $json.originalSubject }}",
+        "emailType": "html",
+        "message": "={{ $json.body }}",
+        "options": {}
+      },
+      "id": "reply-send-002",
+      "name": "Send Reply",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        600,
+        300
+      ],
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "reply-status-003",
+              "name": "status",
+              "value": "reply_sent",
+              "type": "string"
+            },
+            {
+              "id": "reply-account-004",
+              "name": "account",
+              "value": "cdgray33@yahoo.com",
+              "type": "string"
+            },
+            {
+              "id": "reply-to-005",
+              "name": "replied_to",
+              "value": "={{ $('Execute Workflow Trigger').item.json.replyTo }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "reply-format-006",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reply": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

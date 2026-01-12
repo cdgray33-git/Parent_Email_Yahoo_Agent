@@ -1,0 +1,270 @@
+{
+  "name": "🤖 Yahoo Email Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1b2c3d4-agent-trigger-node",
+      "name": "Agent Trigger",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "name": "get_yahoo_emails",
+        "description": "Retrieve and search Yahoo emails. Can filter by folder (INBOX, Sent, Drafts, etc.), date range, sender, or search terms. Returns list of emails with subject, sender, date, preview, and read status.",
+        "workflowId": "={{ $fromAI(\"VW9geptSKqoEIpTh\", \"string\") }}",
+        "fields": {
+          "values": [
+            {
+              "name": "folder",
+              "description": "Email folder to search (default: INBOX). Options: INBOX, Sent, Drafts, Trash, Spam"
+            },
+            {
+              "name": "searchCriteria",
+              "description": "IMAP search criteria (e.g., 'UNSEEN' for unread, 'FROM sender@example.com', 'SUBJECT \"urgent\"', 'SINCE 01-Jan-2024')"
+            },
+            {
+              "name": "limit",
+              "description": "Maximum number of emails to return (default: 50)"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"folder\": \"INBOX\",\n  \"searchCriteria\": \"UNSEEN\",\n  \"limit\": 10\n}"
+      },
+      "id": "tool-get-yahoo-emails-001",
+      "name": "Get Yahoo Emails",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "name": "send_yahoo_email",
+        "description": "Send a new email from cdgray33@yahoo.com. Requires recipient email(s), subject, and body content. Can optionally include CC, BCC recipients.",
+        "workflowId": "={{ $fromAI(\"aZpGFOPnHH2catvO\", \"string\") }}",
+        "fields": {
+          "values": [
+            {
+              "name": "to",
+              "description": "Recipient email address(es) - comma separated for multiple"
+            },
+            {
+              "name": "subject",
+              "description": "Email subject line"
+            },
+            {
+              "name": "body",
+              "description": "Email body content (plain text or HTML)"
+            },
+            {
+              "name": "cc",
+              "description": "CC recipient email address(es) - comma separated for multiple (optional)"
+            },
+            {
+              "name": "bcc",
+              "description": "BCC recipient email address(es) - comma separated for multiple (optional)"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"to\": \"recipient@example.com\",\n  \"subject\": \"Meeting Follow-up\",\n  \"body\": \"Hi, following up on our meeting...\",\n  \"cc\": \"manager@example.com\"\n}"
+      },
+      "id": "tool-send-yahoo-email-002",
+      "name": "Send Yahoo Email",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "name": "draft_yahoo_email",
+        "description": "Save an email as a draft in Yahoo Mail without sending it. Good for preparing emails to review later.",
+        "workflowId": "={{ $fromAI(\"ishfwyyeMe3dIFns\", \"string\") }}",
+        "fields": {
+          "values": [
+            {
+              "name": "to",
+              "description": "Recipient email address(es)"
+            },
+            {
+              "name": "subject",
+              "description": "Email subject line"
+            },
+            {
+              "name": "body",
+              "description": "Email body content"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"to\": \"recipient@example.com\",\n  \"subject\": \"Draft: Proposal\",\n  \"body\": \"Draft content here...\"\n}"
+      },
+      "id": "tool-draft-yahoo-email-003",
+      "name": "Draft Yahoo Email",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "name": "mark_yahoo_email",
+        "description": "Mark Yahoo emails as read, unread, flagged, or move to different folders. Requires the message ID from get_yahoo_emails results.",
+        "workflowId": "={{ $fromAI(\"bA9mAUr7TZBTwAhf\", \"string\") }}",
+        "fields": {
+          "values": [
+            {
+              "name": "messageId",
+              "description": "The email message ID (UID) from get_yahoo_emails results"
+            },
+            {
+              "name": "action",
+              "description": "Action to perform: 'read', 'unread', 'flag', 'unflag', 'trash', 'archive'"
+            },
+            {
+              "name": "folder",
+              "description": "Current folder the email is in (default: INBOX)"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"messageId\": \"12345\",\n  \"action\": \"read\",\n  \"folder\": \"INBOX\"\n}"
+      },
+      "id": "tool-mark-yahoo-email-004",
+      "name": "Mark Yahoo Email",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "name": "get_yahoo_folders",
+        "description": "List all available Yahoo Mail folders. Returns folder names that can be used with other email tools.",
+        "workflowId": "={{ $fromAI(\"3mz0e4BiRw438QVR\", \"string\") }}",
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{}"
+      },
+      "id": "tool-get-yahoo-folders-005",
+      "name": "Get Yahoo Folders",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:latest",
+        "options": {
+          "temperature": 0.7,
+          "baseURL": "http://localhost:11434"
+        }
+      },
+      "id": "llm-ollama-llama31-001",
+      "name": "Ollama Llama 3.1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Agent Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "Get Yahoo Emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Yahoo Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Yahoo Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Yahoo Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Yahoo Folders": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Llama 3.1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

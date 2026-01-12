@@ -1,0 +1,15 @@
+Importing 1 workflows...
+Active version not found for workflow
+Error: Active version not found for workflow
+    at ActiveWorkflowManager.clearWebhooks (/usr/local/lib/node_modules/n8n/src/active-workflow-manager.ts:248:10)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at ActiveWorkflowManager.remove (/usr/local/lib/node_modules/n8n/src/active-workflow-manager.ts:872:4)
+    at ImportService.importWorkflows (/usr/local/lib/node_modules/n8n/src/services/import.service.ts:84:5)
+    at ImportWorkflowsCommand.run (/usr/local/lib/node_modules/n8n/src/commands/import/workflow.ts:104:3)
+    at CommandRegistry.execute (/usr/local/lib/node_modules/n8n/src/command-registry.ts:83:4)
+    at /usr/local/lib/node_modules/n8n/bin/n8n:63:2
+
+Could not remove webhooks of workflow "PuUL8R2J2LWlePFs" because of error: "Active version not found for workflow"
+An error occurred while importing workflows. See log messages for details.
+insert or update on table "workflow_publish_history" violates foreign key constraint "FK_b4cfbc7556d07f36ca177f5e473"
+insert or update on table "workflow_publish_history" violates foreign key constraint "FK_b4cfbc7556d07f36ca177f5e473"

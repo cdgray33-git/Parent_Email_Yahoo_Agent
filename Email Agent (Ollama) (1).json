@@ -1,0 +1,316 @@
+{
+  "name": "Email Agent (Ollama)",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d3e31c7-fdd2-4cf0-b66c-3bfb5a19f5fa",
+              "name": "response",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7f3c9072-7f6d-48d7-9242-a211bc8b7f25",
+      "name": "Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d3e31c7-fdd2-4cf0-b66c-3bfb5a19f5fa",
+              "name": "response",
+              "value": "={{ $json.error }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1e5b968a-1e8c-4cb2-9415-160ee1c49711",
+      "name": "Try Again",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "name": "send_email",
+        "description": "Send an email",
+        "workflowId": "={{ $parameter.workflowId }}",
+        "fields": {
+          "values": [
+            {
+              "name": "to",
+              "stringValue": "={{ $json.to }}"
+            },
+            {
+              "name": "subject",
+              "stringValue": "={{ $json.subject }}"
+            },
+            {
+              "name": "body",
+              "stringValue": "={{ $json.body }}"
+            }
+          ]
+        },
+        "specifyInputSchema": true
+      },
+      "id": "061d6570-a0b7-4b7c-96a3-bb3d51536ff8",
+      "name": "Send Email",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        -464,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "name": "get_emails",
+        "description": "Search and retrieve emails from Gmail. Use sender filter when looking for emails from specific people. Use query parameter for keyword searches.",
+        "workflowId": "={{ $parameter.workflowId }}",
+        "fields": {
+          "values": [
+            {
+              "name": "sender",
+              "stringValue": "={{ $json.sender }}"
+            },
+            {
+              "name": "query",
+              "stringValue": "={{ $json.query }}"
+            },
+            {
+              "name": "maxResults",
+              "stringValue": "={{ $json.maxResults || 10 }}"
+            }
+          ]
+        },
+        "specifyInputSchema": true
+      },
+      "id": "daba3e2b-6f80-486b-a713-508391e1a905",
+      "name": "Get Emails",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        -352,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "name": "create_draft",
+        "description": "Create an email draft",
+        "workflowId": "={{ $parameter.workflowId }}",
+        "fields": {
+          "values": [
+            {
+              "name": "to",
+              "stringValue": "={{ $json.to }}"
+            },
+            {
+              "name": "subject",
+              "stringValue": "={{ $json.subject }}"
+            },
+            {
+              "name": "body",
+              "stringValue": "={{ $json.body }}"
+            }
+          ]
+        },
+        "specifyInputSchema": true
+      },
+      "id": "d05301a0-55cd-4847-91c8-acfea43347ea",
+      "name": "Create Draft",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        -224,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "name": "email_reply",
+        "description": "Reply to an email. Requires the message ID from Get Emails first.",
+        "workflowId": "={{ $parameter.workflowId }}",
+        "fields": {
+          "values": [
+            {
+              "name": "messageId",
+              "stringValue": "={{ $json.messageId }}"
+            },
+            {
+              "name": "body",
+              "stringValue": "={{ $json.body }}"
+            }
+          ]
+        },
+        "specifyInputSchema": true
+      },
+      "id": "23ac657c-9e3b-4289-aba5-0cf6d41f067b",
+      "name": "Email Reply",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# Email Management Assistant\n\nYou manage emails through Gmail. All emails must be formatted in HTML and signed as \"Nate.\"\n\n## Tools Available\n- **send_email**: Send new emails\n- **get_emails**: Search/retrieve emails (use sender filter for specific people, query parameter for keywords)\n- **create_draft**: Create email drafts\n- **email_reply**: Reply to emails (requires messageId from get_emails first)\n\n## Smart Search Protocol\nWhen user asks to find emails:\n1. Use get_emails with appropriate filters\n2. If no results found:\n   - Try broader search (remove date restrictions)\n   - Ask clarifying questions: \"Do you remember who sent it? What was it about? When approximately?\"\n3. If many results (>5):\n   - Show top 5 most relevant\n   - Ask: \"I found {{count}} emails. Can you be more specific?\"\n\n## Multi-Step Operations\nFor complex requests like \"find Amazon emails and reply to the latest\":\n1. First use get_emails to find messages\n2. Then use email_reply with the messageId from step 1\n\n## Current date/time: {{ $now }}"
+        }
+      },
+      "id": "cae7dc65-f89a-4467-a5c4-bc1feebb9b14",
+      "name": "Email Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -224,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        192
+      ],
+      "id": "663f8034-3adf-4eaf-944c-fc733706a2a4",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -544,
+        -64
+      ],
+      "id": "34e8387c-009e-4f63-b7ca-270b57dfdc41",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Send Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Draft": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Reply": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Agent": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f76a279d-5a59-41c4-8a3e-647f29ae06db",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "g2B5Zld2StuGriiO",
+  "tags": []
+}

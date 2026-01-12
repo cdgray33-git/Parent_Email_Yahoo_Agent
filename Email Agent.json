@@ -1,0 +1,513 @@
+{
+  "name": "Email Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "llama3.1:latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        0,
+        176
+      ],
+      "id": "14414b78-b1c0-40ad-bd9f-5175fa76ee58",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        -16
+      ],
+      "id": "b33c9d3f-74ed-4c7e-8d79-f3fbbc805a9f",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "IHtkVWdJWFJbJxHn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/IHtkVWdJWFJbJxHn",
+          "cachedResultName": "Email Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1184,
+        592
+      ],
+      "id": "4f76e6fb-8e15-41ac-a378-100259dc91a0",
+      "name": "Call 'Email Agent'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "VSyOyceBSOXckDIi",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/VSyOyceBSOXckDIi",
+          "cachedResultName": "Search Yahoo Calendar"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -480,
+        592
+      ],
+      "id": "4830be82-fa81-41c9-a504-37687bd1b5b2",
+      "name": "Call 'Search Yahoo Calendar'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "05zLDJx97i5uZHxN",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/05zLDJx97i5uZHxN",
+          "cachedResultName": "Create Yahoo Calendar Event"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        864,
+        576
+      ],
+      "id": "c37adf44-c985-4ed3-b9ba-523df91be215",
+      "name": "Call 'Create Yahoo Calendar Event'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "UomIqS1nwWBqXvZb",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/UomIqS1nwWBqXvZb",
+          "cachedResultName": "Search Yahoo Contacts"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        576
+      ],
+      "id": "9f6532f7-1305-4f44-9417-0e26fc6f4247",
+      "name": "Call 'Search Yahoo Contacts'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "buZI2d8Avqr8IOWb",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/buZI2d8Avqr8IOWb",
+          "cachedResultName": "Create Yahoo Contact"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        560
+      ],
+      "id": "41bc9592-4b78-42de-9637-bc5e3ca088d8",
+      "name": "Call 'Create Yahoo Contact'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "T4tOM9fuTZa1vbzK",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/T4tOM9fuTZa1vbzK",
+          "cachedResultName": "Search Yahoo Files"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        576
+      ],
+      "id": "c8213e49-d845-4cc6-9ff5-b4e700592caa",
+      "name": "Call 'Search Yahoo Files'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ishfwyyeMe3dIFns",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ishfwyyeMe3dIFns",
+          "cachedResultName": "Draft Yahoo Email"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        576
+      ],
+      "id": "8017b4a1-934f-4c3b-9f62-d75a0f63cca1",
+      "name": "Call 'Draft Yahoo Email'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ONcGvkGr8Lk6Rj89",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ONcGvkGr8Lk6Rj89",
+          "cachedResultName": "Get Yahoo File Content"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        576
+      ],
+      "id": "9890e62f-bea4-46b8-8f4a-cd74c8e4f5f9",
+      "name": "Call 'Get Yahoo File Content'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "aZpGFOPnHH2catvO",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/aZpGFOPnHH2catvO",
+          "cachedResultName": "Send Yahoo Email"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -192,
+        592
+      ],
+      "id": "ac4c88d8-a2a5-4184-bb80-8f5cda23dfa0",
+      "name": "Call 'Send Yahoo Email'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "bA9mAUr7TZBTwAhf",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/bA9mAUr7TZBTwAhf",
+          "cachedResultName": "Mark Yahoo Mail Read-Unread"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -336,
+        592
+      ],
+      "id": "bab60e4a-7499-4d67-b811-987476c8e90b",
+      "name": "Call 'Mark Yahoo Mail Read-Unread'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "3mz0e4BiRw438QVR",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/3mz0e4BiRw438QVR",
+          "cachedResultName": "Get Yahoo Folders"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -64,
+        592
+      ],
+      "id": "d3f0313f-17ea-4e60-bd6f-7ca876771d17",
+      "name": "Call 'Get Yahoo Folders'"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an intelligent email assistant with access to the user's email, calendar, contacts, and files.\n\nYour capabilities:\n- Send emails (use send_email tool)\n- Search and manage calendar events (use search_calendar, create_calendar_event tools)\n- Search and create contacts (use search_contacts, create_contact tools)\n- Search files and retrieve content (use search_files, get_file_content tools)\n\nWhen the user asks you to perform an action:\n1. Call the appropriate tool with the required parameters\n2. Wait for the result\n3. Confirm the action was completed\n\nAlways be helpful, professional, and efficient."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "74b1f3bd-1c46-43f2-9d37-79a1b17b51ed",
+      "name": "Yahoo Email Agent",
+      "alwaysOutputData": true
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "chatInput": "Search my calendar for meeting"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Email Agent'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Search Yahoo Calendar'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Create Yahoo Calendar Event'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Search Yahoo Contacts'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Create Yahoo Contact'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Search Yahoo Files'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Draft Yahoo Email'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Get Yahoo File Content'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Send Yahoo Email'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Mark Yahoo Mail Read-Unread'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Get Yahoo Folders'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f8115920-0940-4aaf-84cb-31457909f736",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "IHtkVWdJWFJbJxHn",
+  "tags": []
+}

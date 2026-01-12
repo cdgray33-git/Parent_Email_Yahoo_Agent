@@ -1,0 +1,357 @@
+{
+  "name": "Ultimate Executive Assistant (Ollama)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ultimate-assistant",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ultimate-assistant-entry",
+      "id": "b1a4fb33-bb0b-46f5-8901-aab4f9df2dfd"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b-instruct-q4_K_M",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        352
+      ],
+      "id": "cdbfdcea-59a3-44de-bafd-2841176d404b",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.query || $json.query }}",
+        "options": {
+          "systemMessage": "=You have access to real email accounts through provided tools.\n\nGENERAL RULE:\nWhen the user asks anything about their email, you MUST use the appropriate email tool.\n\nLISTING / SEARCH RULES:\n- Listing, searching, or showing emails NEVER requires confirmation.\n- If the user asks to delete emails, you MUST first list or search the relevant emails.\n- Do NOT ask for permission to list emails. Just do it.\n\nDELETION RULES:\n- NEVER delete emails without explicit user confirmation.\n- Confirmation includes replies like \"yes\", \"confirmed\", \"delete them\".\n\nCONFIRMATION HANDLING:\n- If you previously asked for confirmation and the user replies affirmatively,\n  immediately call the delete tool.\n- Do NOT ask again.\n- Do NOT restart the flow.\n\nBEHAVIOR RULES:\n- Do not provide instructions or guidance.\n- Do not claim lack of access.\n- Do not ask redundant questions.\n\nOnly ask a question if REQUIRED information is truly missing (e.g. which sender, which time range)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        256,
+        32
+      ],
+      "id": "172a1ba8-2971-4b24-acfa-da439f3f321f",
+      "name": "Ultimate Assistant"
+    },
+    {
+      "parameters": {
+        "name": "gmailEmailAgent",
+        "description": "Call this tool for any Gmail email actions.",
+        "workflowId": "mGouadjH3mqPsvLR"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        112,
+        544
+      ],
+      "id": "10e444f3-4087-4aca-a0df-006133278d3c",
+      "name": "Gmail Email Agent"
+    },
+    {
+      "parameters": {
+        "name": "yahooEmailAgent",
+        "description": "Call this tool for any Yahoo email actions.",
+        "workflowId": "o3xDqZ3bvk8BNe4m"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        240,
+        544
+      ],
+      "id": "08153bb0-35a9-4e5d-ad7c-82f5978b9662",
+      "name": "Yahoo Email Agent"
+    },
+    {
+      "parameters": {
+        "name": "contactAgent",
+        "description": "Call this tool for any contact related actions.",
+        "workflowId": "D4uuB5hiTeKpyjSI"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        528,
+        544
+      ],
+      "id": "33c40a80-330e-4e78-b65f-63352bf0950a",
+      "name": "Contact Agent"
+    },
+    {
+      "parameters": {
+        "name": "contentCreator",
+        "description": "Call this tool to create blog posts.",
+        "workflowId": "hl68OFzfCabFQwMc"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        672,
+        544
+      ],
+      "id": "ac54b44f-86ac-4e34-8d23-9b6fdcdb5862",
+      "name": "Content Creator Agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to search the internet",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"api_key\": \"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\",\n  \"query\": \"{searchTerm}\",\n  \"search_depth\": \"basic\",\n  \"include_answer\": true,\n  \"topic\": \"news\",\n  \"include_raw_content\": true,\n  \"max_results\": 3\n}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "searchTerm",
+              "description": "What the user has requested to search the internet for",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        288
+      ],
+      "id": "6f3fd8d7-b410-4f45-ae52-ffab1edf5789",
+      "name": "Tavily"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        288
+      ],
+      "id": "f5858dd7-9957-4897-8eb9-c5858b0fcc98",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "name": "gmailCalendarAgent",
+        "description": "Call this tool for any Gmail calendar action.",
+        "workflowId": "XMS21hX2NHkAHF5l"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        384,
+        544
+      ],
+      "id": "89aef1e4-3d4f-4ff8-a769-9d63c92ac0af",
+      "name": "Gmail Calendar Agent"
+    },
+    {
+      "parameters": {
+        "name": "yahooCalendarAgent",
+        "description": "Call this tool for any Yahoo calendar action.",
+        "workflowId": "0xSu10A7Tm3lXIsz"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        544
+      ],
+      "id": "9a5df37a-bad2-4eb9-a839-8a24babb6365",
+      "name": "Yahoo Calendar Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        832,
+        528
+      ],
+      "id": "87ed0c10-d035-4048-823c-44667025aa74",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"response\": $json.output || \"Task completed\", \"success\": true } }}",
+        "options": {}
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        608,
+        0
+      ],
+      "id": "238aa5bc-f19a-4949-8e6c-7c12d611661a"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ultimate Assistant": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Email Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yahoo Email Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Creator Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Calendar Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yahoo Calendar Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ultimate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "08f1e1c4-0c76-4306-84e3-946febb70190",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "XvZcLHlJdf2ZQdXI",
+  "tags": []
+}

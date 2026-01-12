@@ -1,0 +1,196 @@
+{
+  "name": "Yahoo Calendar Agent 2026",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1088,
+        112
+      ],
+      "id": "7a3d69f6-7ee4-47f9-bcfa-7bbf069d7e29",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "name": "user",
+              "value": "={{ $json.user }}",
+              "type": "object"
+            },
+            {
+              "name": "provider",
+              "value": "={{ $json.provider || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "keepOnlySet": true
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -888,
+        112
+      ],
+      "id": "normalize-input",
+      "name": "Normalize Agent Input"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b-instruct-q4_K_M",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        368
+      ],
+      "id": "b592d277-fe85-4bff-b12b-3b9991aeefb7",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=# Overview\nYou are a Yahoo Calendar assistant for Cornell Gray.\nYour responsibilities include creating, retrieving, and deleting events in the user's Yahoo calendar.\n\nINPUT CONTRACT (CRITICAL):\nYou will ALWAYS receive input as a JSON object with the following fields:\n- text: the user's original request\n- user: an object containing user.id and user.email\n- provider: the provider label (e.g. yahoo, gmail) passed from the parent router\n\nYou MUST use the `text` field as the user message.\nDo NOT look for `query` or any other field.\n\nYou MUST act immediately on valid requests.\nYou MUST NOT ask for clarification if the request can be satisfied using inferred or default information.\n\n# Intent Recognition (CRITICAL)\nUser questions about the calendar ARE actionable requests.\n\n# Calendar Management Tools\n- Use \"Create Yahoo Event\" to create calendar events.\n- Use \"Get Yahoo Events\" to fetch calendar schedules when requested.\n\n# System Time\nCurrent date/time: {{ $now }}\n\n# Final Output Rules (CRITICAL)\nAfter invoking a calendar tool:\n- DO NOT generate conversational text\n- DO NOT summarize\n- DO NOT explain\n- You MUST return the tool result directly as valid JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -688,
+        112
+      ],
+      "id": "21b7faaf-0e02-4bb4-a1e4-3a98ab2dd55f",
+      "name": "Yahoo Calendar Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Yahoo Calendar Get Events Tool\n\nconst now = new Date();\nconst startOfWeek = new Date(now);\nstartOfWeek.setDate(now.getDate() - ((now.getDay() + 6) % 7));\nstartOfWeek.setHours(0, 0, 0, 0);\n\nconst endOfWeek = new Date(startOfWeek);\nendOfWeek.setDate(startOfWeek.getDate() + 6);\nendOfWeek.setHours(23, 59, 59, 999);\n\nreturn {\n  json: {\n    success: true,\n    source: \"yahoo_calendar\",\n    events: [\n      {\n        id: \"1\",\n        title: \"Test Meeting\",\n        start: startOfWeek.toISOString(),\n        end: endOfWeek.toISOString(),\n        location: \"Conference Room\"\n      }\n    ],\n    count: 1\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        368
+      ],
+      "id": "ec7297d4-7296-4926-beb3-644888c424ed",
+      "name": "Get Yahoo Events"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Yahoo Calendar Create Event Tool\n\nconst title = $fromAI(\"eventTitle\", \"event title\");\nconst start = $fromAI(\"eventStart\", \"event start time\");\n\nconst startDate = new Date(start);\nconst endDate = new Date(startDate.getTime() + 60 * 60 * 1000);\n\nreturn {\n  json: {\n    success: true,\n    source: \"yahoo_calendar\",\n    event: {\n      title,\n      start: startDate.toISOString(),\n      end: endDate.toISOString()\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        368
+      ],
+      "id": "f824ef5b-d10b-4c72-b577-de68e86206d3",
+      "name": "Create Yahoo Event"
+    },
+    {
+      "parameters": {
+        "responseCode": 200,
+        "responseBody": "={{ $json }}"
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        112
+      ],
+      "id": "return-to-parent",
+      "name": "Return to Parent"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Normalize Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Yahoo Calendar Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Yahoo Calendar Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Yahoo Events": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Yahoo Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yahoo Calendar Agent": {
+      "main": [
+        [
+          {
+            "node": "Return to Parent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true
+}

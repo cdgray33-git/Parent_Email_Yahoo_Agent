@@ -1,0 +1,112 @@
+{
+  "name": "🔎 Search Yahoo Files 2026",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "user"
+            },
+            {
+              "name": "provider"
+            },
+            {
+              "name": "searchTerm"
+            },
+            {
+              "name": "fileType"
+            },
+            {
+              "name": "dateRange"
+            }
+          ]
+        }
+      },
+      "id": "trigger-001",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-001",
+              "name": "message",
+              "value": "File search executed",
+              "type": "string"
+            },
+            {
+              "id": "assign-002",
+              "name": "results",
+              "value": "={{ [] }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-003",
+              "name": "searchTerm",
+              "value": "={{ $json.searchTerm || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-004",
+              "name": "fileType",
+              "value": "={{ $json.fileType || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-005",
+              "name": "dateRange",
+              "value": "={{ $json.dateRange || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-006",
+              "name": "account",
+              "value": "cdgray33@yahoo.com",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "options": {},
+      "id": "search-002",
+      "name": "Search Files",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "H32JTAmrzUjK9oN9",
+  "tags": []
+}

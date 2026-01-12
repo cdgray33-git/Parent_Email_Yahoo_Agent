@@ -1,0 +1,76 @@
+{
+  "name": "📥 Get Yahoo Emails",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "92458e2b-31ab-4f72-b0ff-f0f4d30d6ad6",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "format": "resolved",
+        "options": {
+          "customEmailConfig": "={{ $json.searchCriteria || 'ALL' }}"
+        }
+      },
+      "id": "084f69b2-08a4-45b1-a0e0-61bf3fe5a47c",
+      "name": "Search Yahoo Emails",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format emails for LLM consumption\nconst emails = $input.all();\n\nconst formatted = emails.map((item, index) => ({\n  index: index + 1,\n  messageId: item.json.uid || item.json.id,\n  from: item.json.from?.text || item.json.from,\n  to: item.json.to?.text || item.json.to,\n  subject: item.json.subject,\n  date: item.json.date,\n  textContent: item.json.text?.substring(0, 500) || item.json.textPlain?.substring(0, 500) || '',\n  hasAttachments: item.json.attachments?.length > 0 || false,\n  flags: item.json.flags || [],\n  isRead: item.json.flags?.includes('\\\\Seen') || false\n}));\n\nreturn { \n  json: {\n    emails: formatted,\n    totalCount: formatted.length,\n    account: 'cdgray33@yahoo.com',\n    searchCriteria: $('Execute Workflow Trigger').item.json.searchCriteria || 'ALL'\n  }\n};"
+      },
+      "id": "f6a9721a-0007-41b2-b890-0a705b9f5c8d",
+      "name": "Format Email Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Search Yahoo Emails": {
+      "main": [
+        [
+          {
+            "node": "Format Email Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "db11c47f-c191-41a0-a31f-ed7bea8c37b7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "izFWl3MLw48YWQoz",
+  "tags": []
+}

@@ -1,0 +1,199 @@
+{
+  "name": "Yahoo Email Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "llama3.1:latest",
+        "options": {
+          "baseURL": "http://172.18.0.8:11434"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        560,
+        680
+      ],
+      "id": "ollama-yahoo-email-1",
+      "name": "Ollama Chat Model"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7ab380a2-a8d3-421c-ab4e-748ea8fb7904",
+              "name": "response",
+              "value": "Unable to perform task. Please try again.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "yahoo-email-error",
+      "name": "Try Again",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1640,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39c2f302-03be-4464-a17a-d7cc481d6d44",
+              "name": "=response",
+              "value": "={{$json.output}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "yahoo-email-success",
+      "name": "Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1640,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=# Overview\nYou are a Yahoo email management assistant for Cornell Gray. All emails must be formatted professionally in HTML and signed off as \"Cornell.\" \n\n**Email Management Tools**   \n   - Use \"Send Yahoo Email\" to send emails via Yahoo.  \n   - Use \"Get Yahoo Emails\" to retrieve Yahoo emails when requested.\n\n## Final Notes\n- Here is the current date/time: {{ $now }}"
+        }
+      },
+      "id": "yahoo-email-agent-node",
+      "name": "Yahoo Email Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1040,
+        400
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Yahoo Email Send Tool\nconst to = $fromAI(\"emailAddress\", \"recipient email address\");\nconst subject = $fromAI(\"subject\", \"email subject\");\nconst body = $fromAI(\"emailBody\", \"email body content\");\n\n// TODO: Implement actual Yahoo SMTP/API integration\n// For now, return mock success\nreturn {\n  json: {\n    success: true,\n    message: `Email sent to ${to}`,\n    subject: subject,\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        760
+      ],
+      "id": "yahoo-send-email-tool",
+      "name": "Send Yahoo Email"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Yahoo Email Retrieval Tool\nconst limit = $fromAI(\"limit\", \"how many emails to retrieve\") || 10;\nconst sender = $fromAI(\"sender\", \"filter by sender email\") || null;\n\n// TODO: Implement actual Yahoo IMAP/API integration\n// For now, return mock data\nreturn {\n  json: {\n    success: true,\n    emails: [\n      {\n        id: '1',\n        from: sender || 'example@yahoo.com',\n        subject: 'Test Email',\n        snippet: 'This is a test email from Yahoo',\n        received: new Date().toISOString()\n      }\n    ],\n    count: 1\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        860
+      ],
+      "id": "yahoo-get-emails-tool",
+      "name": "Get Yahoo Emails"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        400
+      ],
+      "id": "yahoo-email-trigger",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yahoo Email Agent": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Yahoo Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Yahoo Emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Yahoo Email Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ab436255-9a80-4767-b8fa-23114438c948",
+  "meta": {
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "tssGdaOB8QiXqzhT",
+  "tags": []
+}

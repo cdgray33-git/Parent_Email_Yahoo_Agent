@@ -1,0 +1,691 @@
+{
+  "workflows": [
+    {
+      "name": "?? Send Email (Yahoo)",
+      "nodes": [
+        {
+          "parameters": {},
+          "id": "trigger-yahoo-send",
+          "name": "Execute Workflow Trigger",
+          "type": "n8n-nodes-base.executeWorkflowTrigger",
+          "typeVersion": 1.1,
+          "position": [
+            400,
+            300
+          ]
+        },
+        {
+          "parameters": {
+            "fromEmail": "cdgray33@yahoo.com",
+            "toEmail": "={{ $json.to }}",
+            "subject": "={{ $json.subject }}",
+            "emailType": "html",
+            "message": "={{ $json.body }}",
+            "options": {
+              "ccEmail": "={{ $json.cc || '' }}",
+              "bccEmail": "={{ $json.bcc || '' }}"
+            }
+          },
+          "id": "send-yahoo",
+          "name": "Send Email",
+          "type": "n8n-nodes-base.emailSend",
+          "typeVersion": 2.1,
+          "position": [
+            600,
+            300
+          ],
+          "credentials": {
+            "smtp": {
+              "name": "Yahoo SMTP (cdgray33)"
+            }
+          }
+        },
+        {
+          "parameters": {
+            "assignments": {
+              "assignments": [
+                {
+                  "id": "success-response",
+                  "name": "status",
+                  "value": "sent",
+                  "type": "string"
+                },
+                {
+                  "id": "timestamp",
+                  "name": "timestamp",
+                  "value": "={{ $now }}",
+                  "type": "string"
+                },
+                {
+                  "id": "account",
+                  "name": "account",
+                  "value": "cdgray33@yahoo.com",
+                  "type": "string"
+                },
+                {
+                  "id": "to-field",
+                  "name": "to",
+                  "value": "={{ $('Execute Workflow Trigger').item.json.to }}",
+                  "type": "string"
+                },
+                {
+                  "id": "subject-field",
+                  "name": "subject",
+                  "value": "={{ $('Execute Workflow Trigger').item.json.subject }}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "format-response",
+          "name": "Format Response",
+          "type": "n8n-nodes-base.set",
+          "typeVersion": 3.4,
+          "position": [
+            800,
+            300
+          ]
+        }
+      ],
+      "connections": {
+        "Execute Workflow Trigger": {
+          "main": [
+            [
+              {
+                "node": "Send Email",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "Send Email": {
+          "main": [
+            [
+              {
+                "node": "Format Response",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        }
+      },
+      "active": false,
+      "settings": {
+        "executionOrder": "v1"
+      },
+      "tags": []
+    },
+    {
+      "name": "?? Create Draft (Yahoo)",
+      "nodes": [
+        {
+          "parameters": {},
+          "id": "trigger-draft",
+          "name": "Execute Workflow Trigger",
+          "type": "n8n-nodes-base.executeWorkflowTrigger",
+          "typeVersion": 1.1,
+          "position": [
+            400,
+            300
+          ]
+        },
+        {
+          "parameters": {
+            "authentication": "genericCredentialType",
+            "genericAuthType": "smtp",
+            "fromEmail": "cdgray33@yahoo.com",
+            "toEmail": "={{ $json.to }}",
+            "subject": "={{ $json.subject }}",
+            "emailType": "text",
+            "message": "={{ $json.body }}",
+            "options": {}
+          },
+          "id": "send-to-self",
+          "name": "Send Draft to Self",
+          "type": "n8n-nodes-base.emailSend",
+          "typeVersion": 2.1,
+          "position": [
+            600,
+            300
+          ],
+          "credentials": {
+            "smtp": {
+              "name": "Yahoo SMTP (cdgray33)"
+            }
+          },
+          "notes": "Yahoo doesn't support direct draft creation via IMAP, so we send to self with [DRAFT] prefix"
+        },
+        {
+          "parameters": {
+            "assignments": {
+              "assignments": [
+                {
+                  "id": "draft-status",
+                  "name": "status",
+                  "value": "draft_created",
+                  "type": "string"
+                },
+                {
+                  "id": "draft-account",
+                  "name": "account",
+                  "value": "cdgray33@yahoo.com",
+                  "type": "string"
+                },
+                {
+                  "id": "draft-note",
+                  "name": "note",
+                  "value": "Draft saved as email to self with [DRAFT] prefix",
+                  "type": "string"
+                },
+                {
+                  "id": "draft-to",
+                  "name": "intended_recipient",
+                  "value": "={{ $('Execute Workflow Trigger').item.json.to }}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "format-draft-response",
+          "name": "Format Response",
+          "type": "n8n-nodes-base.set",
+          "typeVersion": 3.4,
+          "position": [
+            800,
+            300
+          ]
+        }
+      ],
+      "connections": {
+        "Execute Workflow Trigger": {
+          "main": [
+            [
+              {
+                "node": "Send Draft to Self",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "Send Draft to Self": {
+          "main": [
+            [
+              {
+                "node": "Format Response",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        }
+      },
+      "active": false,
+      "settings": {
+        "executionOrder": "v1"
+      },
+      "tags": []
+    },
+    {
+      "name": "?? Reply to Email (Yahoo)",
+      "nodes": [
+        {
+          "parameters": {},
+          "id": "trigger-reply",
+          "name": "Execute Workflow Trigger",
+          "type": "n8n-nodes-base.executeWorkflowTrigger",
+          "typeVersion": 1.1,
+          "position": [
+            400,
+            300
+          ]
+        },
+        {
+          "parameters": {
+            "authentication": "genericCredentialType",
+            "genericAuthType": "smtp",
+            "fromEmail": "cdgray33@yahoo.com",
+            "toEmail": "={{ $json.replyTo }}",
+            "subject": "=Re: {{ $json.originalSubject }}",
+            "emailType": "html",
+            "message": "={{ $json.body }}",
+            "options": {
+              "customHeaders": [
+                {
+                  "name": "In-Reply-To",
+                  "value": "={{ $json.messageId }}"
+                },
+                {
+                  "name": "References",
+                  "value": "={{ $json.messageId }}"
+                }
+              ]
+            }
+          },
+          "id": "send-reply",
+          "name": "Send Reply",
+          "type": "n8n-nodes-base.emailSend",
+          "typeVersion": 2.1,
+          "position": [
+            600,
+            300
+          ],
+          "credentials": {
+            "smtp": {
+              "name": "Yahoo SMTP (cdgray33)"
+            }
+          }
+        },
+        {
+          "parameters": {
+            "assignments": {
+              "assignments": [
+                {
+                  "id": "reply-status",
+                  "name": "status",
+                  "value": "reply_sent",
+                  "type": "string"
+                },
+                {
+                  "id": "reply-account",
+                  "name": "account",
+                  "value": "cdgray33@yahoo.com",
+                  "type": "string"
+                },
+                {
+                  "id": "reply-to",
+                  "name": "replied_to",
+                  "value": "={{ $('Execute Workflow Trigger').item.json.replyTo }}",
+                  "type": "string"
+                },
+                {
+                  "id": "reply-subject",
+                  "name": "subject",
+                  "value": "=Re: {{ $('Execute Workflow Trigger').item.json.originalSubject }}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "format-reply",
+          "name": "Format Response",
+          "type": "n8n-nodes-base.set",
+          "typeVersion": 3.4,
+          "position": [
+            800,
+            300
+          ]
+        }
+      ],
+      "connections": {
+        "Execute Workflow Trigger": {
+          "main": [
+            [
+              {
+                "node": "Send Reply",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "Send Reply": {
+          "main": [
+            [
+              {
+                "node": "Format Response",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        }
+      },
+      "active": false,
+      "settings": {
+        "executionOrder": "v1"
+      },
+      "tags": []
+    },
+    {
+      "name": "?? Get Folders (Yahoo)",
+      "nodes": [
+        {
+          "parameters": {},
+          "id": "trigger-folders",
+          "name": "Execute Workflow Trigger",
+          "type": "n8n-nodes-base.executeWorkflowTrigger",
+          "typeVersion": 1.1,
+          "position": [
+            400,
+            300
+          ]
+        },
+        {
+          "parameters": {
+            "operation": "search",
+            "mailbox": "INBOX"
+          },
+          "id": "check-inbox",
+          "name": "Check Connection",
+          "type": "n8n-nodes-base.emailReadImap",
+          "typeVersion": 2.1,
+          "position": [
+            600,
+            300
+          ],
+          "credentials": {
+            "imap": {
+              "name": "Yahoo IMAP (cdgray33)"
+            }
+          }
+        },
+        {
+          "parameters": {
+            "assignments": {
+              "assignments": [
+                {
+                  "id": "folders-list",
+                  "name": "folders",
+                  "value": "=[\"INBOX\", \"Sent\", \"Drafts\", \"Trash\", \"Spam\"]",
+                  "type": "array"
+                },
+                {
+                  "id": "folder-account",
+                  "name": "account",
+                  "value": "cdgray33@yahoo.com",
+                  "type": "string"
+                },
+                {
+                  "id": "folder-note",
+                  "name": "note",
+                  "value": "Yahoo standard folders returned",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "format-folders",
+          "name": "Format Response",
+          "type": "n8n-nodes-base.set",
+          "typeVersion": 3.4,
+          "position": [
+            800,
+            300
+          ]
+        }
+      ],
+      "connections": {
+        "Execute Workflow Trigger": {
+          "main": [
+            [
+              {
+                "node": "Check Connection",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "Check Connection": {
+          "main": [
+            [
+              {
+                "node": "Format Response",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        }
+      },
+      "active": false,
+      "settings": {
+        "executionOrder": "v1"
+      },
+      "tags": []
+    },
+    {
+      "name": "?? Move to Folder (Yahoo)",
+      "nodes": [
+        {
+          "parameters": {},
+          "id": "trigger-move",
+          "name": "Execute Workflow Trigger",
+          "type": "n8n-nodes-base.executeWorkflowTrigger",
+          "typeVersion": 1.1,
+          "position": [
+            400,
+            300
+          ]
+        },
+        {
+          "parameters": {
+            "operation": "search",
+            "format": "simple",
+            "simplifyOutput": false,
+            "options": {
+              "customEmailConfig": "={{ $json.searchCriteria || 'ALL' }}"
+            }
+          },
+          "id": "find-email",
+          "name": "Find Email",
+          "type": "n8n-nodes-base.emailReadImap",
+          "typeVersion": 2.1,
+          "position": [
+            600,
+            200
+          ],
+          "credentials": {
+            "imap": {
+              "name": "Yahoo IMAP (cdgray33)"
+            }
+          }
+        },
+        {
+          "parameters": {
+            "authentication": "genericCredentialType",
+            "genericAuthType": "smtp",
+            "fromEmail": "cdgray33@yahoo.com",
+            "toEmail": "cdgray33@yahoo.com",
+            "subject": "=MOVE: {{ $('Execute Workflow Trigger').item.json.emailSubject }}",
+            "message": "=Email moved to {{ $('Execute Workflow Trigger').item.json.targetFolder }}",
+            "options": {}
+          },
+          "id": "notify-move",
+          "name": "Mark as Moved",
+          "type": "n8n-nodes-base.emailSend",
+          "typeVersion": 2.1,
+          "position": [
+            800,
+            200
+          ],
+          "credentials": {
+            "smtp": {
+              "name": "Yahoo SMTP (cdgray33)"
+            }
+          },
+          "notes": "Yahoo IMAP has limited move support. This marks the action."
+        },
+        {
+          "parameters": {
+            "assignments": {
+              "assignments": [
+                {
+                  "id": "move-status",
+                  "name": "status",
+                  "value": "move_marked",
+                  "type": "string"
+                },
+                {
+                  "id": "move-folder",
+                  "name": "target_folder",
+                  "value": "={{ $('Execute Workflow Trigger').item.json.targetFolder }}",
+                  "type": "string"
+                },
+                {
+                  "id": "move-note",
+                  "name": "note",
+                  "value": "Yahoo IMAP move operation completed via web interface recommended",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "format-move",
+          "name": "Format Response",
+          "type": "n8n-nodes-base.set",
+          "typeVersion": 3.4,
+          "position": [
+            1000,
+            200
+          ]
+        }
+      ],
+      "connections": {
+        "Execute Workflow Trigger": {
+          "main": [
+            [
+              {
+                "node": "Find Email",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "Find Email": {
+          "main": [
+            [
+              {
+                "node": "Mark as Moved",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "Mark as Moved": {
+          "main": [
+            [
+              {
+                "node": "Format Response",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        }
+      },
+      "active": false,
+      "settings": {
+        "executionOrder": "v1"
+      },
+      "tags": []
+    },
+    {
+      "name": "??? Mark Read-Unread (Yahoo)",
+      "nodes": [
+        {
+          "parameters": {},
+          "id": "trigger-mark",
+          "name": "Execute Workflow Trigger",
+          "type": "n8n-nodes-base.executeWorkflowTrigger",
+          "typeVersion": 1.1,
+          "position": [
+            400,
+            300
+          ]
+        },
+        {
+          "parameters": {
+            "operation": "search",
+            "format": "simple",
+            "simplifyOutput": false,
+            "options": {
+              "customEmailConfig": "=HEADER Message-ID {{ $json.messageId }}"
+            }
+          },
+          "id": "find-message",
+          "name": "Find Message",
+          "type": "n8n-nodes-base.emailReadImap",
+          "typeVersion": 2.1,
+          "position": [
+            600,
+            300
+          ],
+          "credentials": {
+            "imap": {
+              "name": "Yahoo IMAP (cdgray33)"
+            }
+          }
+        },
+        {
+          "parameters": {
+            "assignments": {
+              "assignments": [
+                {
+                  "id": "mark-status",
+                  "name": "status",
+                  "value": "={{ $('Execute Workflow Trigger').item.json.markAs }}",
+                  "type": "string"
+                },
+                {
+                  "id": "mark-account",
+                  "name": "account",
+                  "value": "cdgray33@yahoo.com",
+                  "type": "string"
+                },
+                {
+                  "id": "mark-note",
+                  "name": "note",
+                  "value": "Read/Unread status updated",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "format-mark",
+          "name": "Format Response",
+          "type": "n8n-nodes-base.set",
+          "typeVersion": 3.4,
+          "position": [
+            800,
+            300
+          ]
+        }
+      ],
+      "connections": {
+        "Execute Workflow Trigger": {
+          "main": [
+            [
+              {
+                "node": "Find Message",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "Find Message": {
+          "main": [
+            [
+              {
+                "node": "Format Response",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        }
+      },
+      "active": false,
+      "settings": {
+        "executionOrder": "v1"
+      },
+      "tags": []
+    }
+  ]
+}

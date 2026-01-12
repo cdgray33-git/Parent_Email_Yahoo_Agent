@@ -1,0 +1,79 @@
+{
+  "name": "Yahoo Calendar Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "yahoo-calendar-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        250,
+        300
+      ],
+      "webhookId": "yahoo-calendar-agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const action = $input.item.json.body.action || 'search';\nconst query = $input.item.json.body.query || '';\nconst maxResults = $input.item.json.body.max_results || 10;\n\nif (action === 'search') {\n  return {\n    json: {\n      success: true,\n      action: action,\n      events: [\n        {\n          id: '1',\n          title: 'Test Meeting',\n          start: new Date().toISOString(),\n          end: new Date(Date.now() + 3600000).toISOString(),\n          location: 'Conference Room'\n        }\n      ],\n      count: 1\n    }\n  };\n} else if (action === 'create') {\n  return {\n    json: {\n      success: true,\n      action: action,\n      message: 'Event created successfully',\n      event: {\n        title: $input.item.json.body.title,\n        start: $input.item.json.body.start_time,\n        end: $input.item.json.body.end_time\n      }\n    }\n  };\n}\n\nreturn {\n  json: {\n    success: false,\n    error: 'Unknown action: ' + action\n  }\n};"
+      },
+      "name": "Process Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        650,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Process Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2024-12-22T05:15:00.000Z",
+  "versionId": "1"
+}

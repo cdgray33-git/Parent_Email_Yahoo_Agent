@@ -1,0 +1,162 @@
+{
+  "name": "?? Email Service Gateway � Yahoo",
+  "nodes": [
+    {
+      "id": "gateway-input",
+      "name": "Gateway Input",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "normalize-input",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "operation",
+              "value": "={{$json.operation}}",
+              "type": "string"
+            },
+            {
+              "name": "params",
+              "value": "={{$json.params || {}}}",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "operation-switch",
+      "name": "Route by Operation",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "value1": "={{$json.operation}}",
+        "rules": [
+          {
+            "operation": "equal",
+            "value2": "get_emails"
+          },
+          {
+            "operation": "equal",
+            "value2": "get_folders"
+          }
+        ]
+      }
+    },
+    {
+      "id": "call-get-emails",
+      "name": "?? Get Yahoo Emails",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [
+        720,
+        160
+      ],
+      "parameters": {
+        "workflowId": "VW9geptSKqoEIpTh",
+        "input": {
+          "searchCriteria": "={{$json.params.searchCriteria || 'ALL'}}"
+        }
+      }
+    },
+    {
+      "id": "call-get-folders",
+      "name": "?? Get Yahoo Folders",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [
+        720,
+        360
+      ],
+      "parameters": {
+        "workflowId": "3mz0e4BiRw438QVR"
+      }
+    },
+    {
+      "id": "unsupported-op",
+      "name": "Unsupported Operation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        520
+      ],
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    response: {\n      success: false,\n      error: 'Unsupported Yahoo operation',\n      operation: $json.operation\n    }\n  }\n};"
+      }
+    }
+  ],
+  "connections": {
+    "Gateway Input": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Route by Operation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Operation": {
+      "main": [
+        [
+          {
+            "node": "?? Get Yahoo Emails",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "?? Get Yahoo Folders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unsupported Operation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

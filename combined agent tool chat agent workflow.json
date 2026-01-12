@@ -1,0 +1,521 @@
+#======================= Ultimate Assistant ==============
+{
+  "nodes": [
+    {
+      "id": "6Ls9N4V9zTGtDfKp",
+      "name": "User Input",
+      "type": "input.text"
+    },
+    {
+      "id": "01Mxr4V939ATcqvi",
+      "name": "Text to Speech",
+      "type": "ai.tTS",
+      "settings": {
+        "voice_engine": "Microsoft Azure"
+      }
+    },
+    {
+      "id": "0yMxr4V939ATcqvi",
+      "name": "Speech to Text",
+      "type": "ai.stt",
+      "settings": {
+        "voice_engine": "Google Cloud"
+      }
+    },
+    {
+      "id": "1yMxr4V939ATcqvi",
+      "name": "Natural Language Understanding",
+      "type": "ai.nlua",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "2yMxr4V939ATcqvi",
+      "name": "Dialogue Management",
+      "type": "ai.dm",
+      "settings": {
+        "intent_recognizer": "dialogflow"
+      }
+    },
+    {
+      "id": "3yMxr4V939ATcqvi",
+      "name": "Knowledge Base Lookup",
+      "type": "ai.kb",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "4yMxr4V939ATcqvi",
+      "name": "Response Generation",
+      "type": "ai.rg",
+      "settings": {
+        "template_engine": "handlebars"
+      }
+    },
+    {
+      "id": "5yMxr4V939ATcqvi",
+      "name": "Text to Speech (Final)",
+      "type": "ai.tTS",
+      "settings": {
+        "voice_engine": "Google Cloud"
+      }
+    },
+    {
+      "id": "6yMxr4V939ATcqvi",
+      "name": "Save User Session",
+      "type": "database.saveSession",
+      "settings": {
+        "db_name": "user_sessions"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "6Ls9N4V9zTGtDfKp",
+      "to": "0yMxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "0yMxr4V939ATcqvi",
+      "to": "1yMxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "1yMxr4V939ATcqvi",
+      "to": "2yMxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "2yMxr4V939ATcqvi",
+      "to": "3yMxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "3yMxr4V939ATcqvi",
+      "to": "4yMxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "4yMxr4V939ATcqvi",
+      "to": "5yMxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "5yMxr4V939ATcqvi",
+      "to": "6Ls9N4V9zTGtDfKp",
+      "type": "success"
+    }
+  ],
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5720383e-ebb4-4c8d-a81f-c6a0ef6e9de2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "95e5a8c2e51c83e33b232ea792bbe3f063c094c33d9806a5565cb31759e1ad39"
+  },
+  "id": "UltimateAssistant"
+}
+#======================= Contact Information ==============
+{
+  "nodes": [
+    {
+      "id": "0Mxr4V9zTGtDfKp",
+      "name": "User Input",
+      "type": "input.text"
+    },
+    {
+      "id": "1Mxr4V939ATcqvi",
+      "name": "Natural Language Understanding",
+      "type": "ai.nlua",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "2Mxr4V939ATcqvi",
+      "name": "Dialogue Management",
+      "type": "ai.dm",
+      "settings": {
+        "intent_recognizer": "dialogflow"
+      }
+    },
+    {
+      "id": "3Mxr4V939ATcqvi",
+      "name": "Contact Database Lookup",
+      "type": "database.lookup",
+      "settings": {
+        "db_name": "contacts"
+      }
+    },
+    {
+      "id": "4Mxr4V939ATcqvi",
+      "name": "Response Generation",
+      "type": "ai.rg",
+      "settings": {
+        "template_engine": "handlebars"
+      }
+    },
+    {
+      "id": "5Mxr4V939ATcqvi",
+      "name": "Text to Speech (Final)",
+      "type": "ai.tTS",
+      "settings": {
+        "voice_engine": "Google Cloud"
+      }
+    },
+    {
+      "id": "6Mxr4V939ATcqvi",
+      "name": "Save User Session",
+      "type": "database.saveSession",
+      "settings": {
+        "db_name": "user_sessions"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "0Mxr4V9zTGtDfKp",
+      "to": "1Mxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "1Mxr4V939ATcqvi",
+      "to": "2Mxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "2Mxr4V939ATcqvi",
+      "to": "3Mxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "3Mxr4V939ATcqvi",
+      "to": "4Mxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "4Mxr4V939ATcqvi",
+      "to": "5Mxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "5Mxr4V939ATcqvi",
+      "to": "6Mxr4V939ATcqvi",
+      "type": "success"
+    }
+  ],
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5720383e-ebb4-4c8d-a81f-c6a0ef6e9de2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "95e5a8c2e51c83e33b232ea792bbe3f063c094c33d9806a5565cb31759e1ad39"
+  },
+  "id": "ContactInformation"
+}
+#======================= Email Assistant ==============
+{
+  "nodes": [
+    {
+      "id": "0Nxr4V9zTGtDfKp",
+      "name": "User Input",
+      "type": "input.text"
+    },
+    {
+      "id": "1Nxr4V939ATcqvi",
+      "name": "Natural Language Understanding",
+      "type": "ai.nlua",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "2Nxr4V939ATcqvi",
+      "name": "Dialogue Management",
+      "type": "ai.dm",
+      "settings": {
+        "intent_recognizer": "dialogflow"
+      }
+    },
+    {
+      "id": "3Nxr4V939ATcqvi",
+      "name": "Email Draft Creation",
+      "type": "ai.emailDraft",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "4Nxr4V939ATcqvi",
+      "name": "Email Sending",
+      "type": "ai.emailSend",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "5Nxr4V939ATcqvi",
+      "name": "Text to Speech (Final)",
+      "type": "ai.tTS",
+      "settings": {
+        "voice_engine": "Google Cloud"
+      }
+    },
+    {
+      "id": "6Nxr4V939ATcqvi",
+      "name": "Save User Session",
+      "type": "database.saveSession",
+      "settings": {
+        "db_name": "user_sessions"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "0Nxr4V9zTGtDfKp",
+      "to": "1Nxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "1Nxr4V939ATcqvi",
+      "to": "2Nxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "2Nxr4V939ATcqvi",
+      "to": "3Nxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "3Nxr4V939ATcqvi",
+      "to": "4Nxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "4Nxr4V939ATcqvi",
+      "to": "5Nxr4V939ATcqvi",
+      "type": "success"
+    },
+    {
+      "from": "5Nxr4V939ATcqvi",
+      "to": "6Nxr4V939ATcqvi",
+      "type": "success"
+    }
+  ],
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5720383e-ebb4-4c8d-a81f-c6a0ef6e9de2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "95e5a8c2e51c83e33b232ea792bbe3f063c094c33d9806a5565cb31759e1ad39"
+  },
+  "id": "EmailAssistant"
+}
+#======================= Task Management ==============
+{
+  "nodes": [
+    {
+      "id": "0Oxr4V9zTGtDfKp",
+      "name": "User Input",
+      "type": "input.text"
+    },
+    {
+      "id": "1Oxr4V939ATcqvi",
+      "name": "Natural Language Understanding",
+      "type": "ai.nlua",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "2Oxr4V939ATcqvi",
+      "name": "Dialogue Management",
+      "type": "ai.dm",
+      "settings": {
+        "intent_recognizer": "dialogflow"
+      }
+    },
+    {
+      "id": "3Oxr4V939ATcqvi",
+      "name": "Task Creation",
+      "type": "ai.taskCreate",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "4Oxr4V939ATcqvi",
+      "name": "Task Assignment",
+      "type": "ai.taskAssign",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "5Oxr4V939ATcqvi",
+      "name": "Text to Speech (Final)",
+      "type": "ai.tTS",
+      "settings": {
+        "voice_engine": "Google Cloud"
+      }
+    },
+    {
+      "id": "6Oxr4V939ATcqvi",
+      "name": "Save User Session",
+      "type": "database.saveSession",
+      "settings": {
+        "db_name": "user_sessions"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "0Oxr4V9zTGtDfKp",
+      "to": "1Oxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "1Oxr4V939ATcqvi",
+      "to": "2Oxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "2Oxr4V939ATcqvi",
+      "to": "3Oxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "3Oxr4V939ATcqvi",
+      "to": "4Oxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "4Oxr4V939ATcqvi",
+      "to": "5Oxr4V939ATcqvi",
+      "type": "success"
+    },
+    {
+      "from": "5Oxr4V939ATcqvi",
+      "to": "6Oxr4V939ATcqvi",
+      "type": "success"
+    }
+  ],
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5720383e-ebb4-4c8d-a81f-c6a0ef6e9de2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "95e5a8c2e51c83e33b232ea792bbe3f063c094c33d9806a5565cb31759e1ad39"
+  },
+  "id": "TaskManagement"
+}
+#======================= Calendar Management ==============
+{
+  "nodes": [
+    {
+      "id": "0Pxr4V9zTGtDfKp",
+      "name": "User Input",
+      "type": "input.text"
+    },
+    {
+      "id": "1Pxr4V939ATcqvi",
+      "name": "Natural Language Understanding",
+      "type": "ai.nlua",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "2Pxr4V939ATcqvi",
+      "name": "Dialogue Management",
+      "type": "ai.dm",
+      "settings": {
+        "intent_recognizer": "dialogflow"
+      }
+    },
+    {
+      "id": "3Pxr4V939ATcqvi",
+      "name": "Calendar Event Creation",
+      "type": "ai.calendarEventCreate",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "4Pxr4V939ATcqvi",
+      "name": "Calendar Event Updating",
+      "type": "ai.calendarEventUpdate",
+      "settings": {
+        "api_key": "your-api-key"
+      }
+    },
+    {
+      "id": "5Pxr4V939ATcqvi",
+      "name": "Text to Speech (Final)",
+      "type": "ai.tTS",
+      "settings": {
+        "voice_engine": "Google Cloud"
+      }
+    },
+    {
+      "id": "6Pxr4V939ATcqvi",
+      "name": "Save User Session",
+      "type": "database.saveSession",
+      "settings": {
+        "db_name": "user_sessions"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "0Pxr4V9zTGtDfKp",
+      "to": "1Pxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "1Pxr4V939ATcqvi",
+      "to": "2Pxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "2Pxr4V939ATcqvi",
+      "to": "3Pxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "3Pxr4V939ATcqvi",
+      "to": "4Pxr4V939ATcqvi",
+      "type": "main"
+    },
+    {
+      "from": "4Pxr4V939ATcqvi",
+      "to": "5Pxr4V939ATcqvi",
+      "type": "success"
+    },
+    {
+      "from": "5Pxr4V939ATcqvi",
+      "to": "6Pxr4V939ATcqvi",
+      "type": "success"
+    }
+  ],
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5720383e-ebb4-4c8d-a81f-c6a0ef6e9de2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "95e5a8c2e51c83e33b232ea792bbe3f063c094c33d9806a5565cb31759e1ad39"
+  },
+  "id": "CalendarManagement"
+}

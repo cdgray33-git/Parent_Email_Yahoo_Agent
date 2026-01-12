@@ -1,0 +1,85 @@
+{
+  "name": "Yahoo Calendar Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "yahoo-calendar-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "yahoo-calendar-agent",
+      "id": "faec0119-2bd4-4b8c-b0c0-6425aa90ac66"
+    },
+    {
+      "parameters": {
+        "jsCode": "const action = $input.item.json.body.action || 'search';\nconst query = $input.item.json.body.query || '';\nconst maxResults = $input.item.json.body.max_results || 10;\n\nif (action === 'search') {\n  return {\n    json: {\n      success: true,\n      action: action,\n      events: [\n        {\n          id: '1',\n          title: 'Test Meeting',\n          start: new Date().toISOString(),\n          end: new Date(Date.now() + 3600000).toISOString(),\n          location: 'Conference Room'\n        }\n      ],\n      count: 1\n    }\n  };\n} else if (action === 'create') {\n  return {\n    json: {\n      success: true,\n      action: action,\n      message: 'Event created successfully',\n      event: {\n        title: $input.item.json.body.title,\n        start: $input.item.json.body.start_time,\n        end: $input.item.json.body.end_time\n      }\n    }\n  };\n}\n\nreturn {\n  json: {\n    success: false,\n    error: 'Unknown action: ' + action\n  }\n};"
+      },
+      "name": "Process Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "56cc68d7-ec36-4ec4-81e4-9851fa3d6cdc"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ],
+      "id": "be743b47-c3ed-4dcf-8ec8-e57e022b6aac"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Process Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ec7ac8f5-ec37-4302-9dc8-303916257b86",
+  "meta": {
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "aptEj0aPCVpOk9Sw",
+  "tags": []
+}

@@ -1,0 +1,103 @@
+{
+  "name": "Draft Yahoo Email",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "e38fa834-c34f-4008-8f85-d51ecf301daa",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "cdgray33@yahoo.com",
+        "toEmail": "cdgray33@yahoo.com",
+        "subject": "=[DRAFT] {{ $json.subject }}",
+        "options": {}
+      },
+      "id": "7d958710-b2c5-4410-bf41-bd70b0d8575e",
+      "name": "Send Draft to Self",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        432,
+        0
+      ],
+      "webhookId": "98742107-2bb3-45c1-9f5b-b789621ecad0",
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "draft-status-003",
+              "name": "status",
+              "value": "draft_created",
+              "type": "string"
+            },
+            {
+              "id": "draft-note-004",
+              "name": "note",
+              "value": "Draft saved as email to self with [DRAFT] prefix",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "27b8a85c-34f9-4c0b-b772-b4d3b459c475",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send Draft to Self",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Draft to Self": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "58dfa330-8e27-440e-9904-b209c356cf77",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "ishfwyyeMe3dIFns",
+  "tags": []
+}

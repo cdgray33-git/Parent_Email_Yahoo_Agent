@@ -1,0 +1,534 @@
+{
+  "name": "🤖 Yahoo Email Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b6913c00-2584-49e5-81d2-9b7d20e3e1f8",
+      "name": "Agent Trigger",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -160,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "name": "get_yahoo_emails",
+        "description": "Retrieve and search Yahoo emails. Can filter by folder (INBOX, Sent, Drafts, etc.), date range, sender, or search terms. Returns list of emails with subject, sender, date, preview, and read status.",
+        "workflowId": "={{ $fromAI(\"VW9geptSKqoEIpTh\", \"string\") }}",
+        "fields": {
+          "values": [
+            {
+              "name": "folder"
+            },
+            {
+              "name": "searchCriteria"
+            },
+            {
+              "name": "limit"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"folder\": \"INBOX\",\n  \"searchCriteria\": \"UNSEEN\",\n  \"limit\": 10\n}"
+      },
+      "id": "c20538f4-ebfb-4d29-81b5-11a8aa23c5fc",
+      "name": "Get Yahoo Emails",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "name": "send_yahoo_email",
+        "description": "Send a new email from cdgray33@yahoo.com. Requires recipient email(s), subject, and body content. Can optionally include CC, BCC recipients.",
+        "workflowId": "={{ $fromAI(\"aZpGFOPnHH2catvO\", \"string\") }}",
+        "fields": {
+          "values": [
+            {
+              "name": "to"
+            },
+            {
+              "name": "subject"
+            },
+            {
+              "name": "body"
+            },
+            {
+              "name": "cc"
+            },
+            {
+              "name": "bcc"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"to\": \"recipient@example.com\",\n  \"subject\": \"Meeting Follow-up\",\n  \"body\": \"Hi, following up on our meeting...\",\n  \"cc\": \"manager@example.com\"\n}"
+      },
+      "id": "93499e88-c92b-42ed-bbef-bcabdf4713e8",
+      "name": "Send Yahoo Email",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        -192,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "name": "draft_yahoo_email",
+        "description": "Save an email as a draft in Yahoo Mail without sending it. Good for preparing emails to review later.",
+        "workflowId": "={{ $fromAI(\"ishfwyyeMe3dIFns\", \"string\") }}",
+        "fields": {
+          "values": [
+            {
+              "name": "to"
+            },
+            {
+              "name": "subject"
+            },
+            {
+              "name": "body"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"to\": \"recipient@example.com\",\n  \"subject\": \"Draft: Proposal\",\n  \"body\": \"Draft content here...\"\n}"
+      },
+      "id": "09174511-4ec8-4e98-b6ab-4bccc15ed469",
+      "name": "Draft Yahoo Email",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "name": "mark_yahoo_email",
+        "description": "Mark Yahoo emails as read, unread, flagged, or move to different folders. Requires the message ID from get_yahoo_emails results.",
+        "workflowId": "={{ $fromAI(\"bA9mAUr7TZBTwAhf\", \"string\") }}",
+        "fields": {
+          "values": [
+            {
+              "name": "messageId"
+            },
+            {
+              "name": "action"
+            },
+            {
+              "name": "folder"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"messageId\": \"12345\",\n  \"action\": \"read\",\n  \"folder\": \"INBOX\"\n}"
+      },
+      "id": "c521b8e9-4395-4c2a-a0ce-21bd35734101",
+      "name": "Mark Yahoo Email",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        -32,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "name": "get_yahoo_folders",
+        "description": "List all available Yahoo Mail folders. Returns folder names that can be used with other email tools.",
+        "workflowId": "={{ $fromAI(\"3mz0e4BiRw438QVR\", \"string\") }}",
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{}"
+      },
+      "id": "614a736f-65ff-491f-9f9b-c0270c131311",
+      "name": "Get Yahoo Folders",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        144,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "name": "search_yahoo_files",
+        "description": "Search for files in Yahoo Mail attachments or Yahoo Drive. Can filter by filename, file type, date range, or sender.",
+        "workflowId": "T4tOM9fuTZa1vbzK",
+        "fields": {
+          "values": [
+            {
+              "name": "searchTerm"
+            },
+            {
+              "name": "fileType"
+            },
+            {
+              "name": "dateRange"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"searchTerm\": \"invoice\",\n  \"fileType\": \"pdf\",\n  \"dateRange\": \"last_30_days\"\n}"
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "Search Yahoo Files",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "name": "get_yahoo_file_content",
+        "description": "Retrieve the content of a specific Yahoo file/attachment. Requires file ID from search results.",
+        "workflowId": "ONcGvkGr8Lk6Rj89",
+        "fields": {
+          "values": [
+            {
+              "name": "fileId"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"fileId\": \"abc123xyz\"\n}"
+      },
+      "id": "b2c3d4e5-f6g7-8901-bcde-f12345678901",
+      "name": "Get Yahoo File Content",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "name": "create_yahoo_contact",
+        "description": "Create a new contact in Yahoo Contacts. Requires at minimum a name or email address.",
+        "workflowId": "buZI2d8Avqr8IOWb",
+        "fields": {
+          "values": [
+            {
+              "name": "firstName"
+            },
+            {
+              "name": "lastName"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "phone"
+            },
+            {
+              "name": "company"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"+1-555-0123\",\n  \"company\": \"Acme Corp\"\n}"
+      },
+      "id": "c3d4e5f6-g7h8-9012-cdef-123456789012",
+      "name": "Create Yahoo Contact",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "name": "search_yahoo_contacts",
+        "description": "Search Yahoo Contacts by name, email, phone, or company. Returns matching contact details.",
+        "workflowId": "UomIqS1nwWBqXvZb",
+        "fields": {
+          "values": [
+            {
+              "name": "searchTerm"
+            },
+            {
+              "name": "searchField"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"searchTerm\": \"john\",\n  \"searchField\": \"name\"\n}"
+      },
+      "id": "d4e5f6g7-h8i9-0123-defg-234567890123",
+      "name": "Search Yahoo Contacts",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        1104,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "name": "create_yahoo_calendar_event",
+        "description": "Create a new event in Yahoo Calendar. Requires title, start date/time. Can include end time, location, description, attendees.",
+        "workflowId": "05zLDJx97i5uZHxN",
+        "fields": {
+          "values": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "startDateTime"
+            },
+            {
+              "name": "endDateTime"
+            },
+            {
+              "name": "location"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "attendees"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"title\": \"Team Meeting\",\n  \"startDateTime\": \"2024-01-15T14:00:00\",\n  \"endDateTime\": \"2024-01-15T15:00:00\",\n  \"location\": \"Conference Room A\",\n  \"description\": \"Weekly sync\",\n  \"attendees\": \"team@example.com\"\n}"
+      },
+      "id": "e5f6g7h8-i9j0-1234-efgh-345678901234",
+      "name": "Create Yahoo Calendar Event",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "name": "search_yahoo_calendar",
+        "description": "Search Yahoo Calendar events by date range, title, or location. Returns matching event details.",
+        "workflowId": "VSyOyceBSOXckDIi",
+        "fields": {
+          "values": [
+            {
+              "name": "startDate"
+            },
+            {
+              "name": "endDate"
+            },
+            {
+              "name": "searchTerm"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"startDate\": \"2024-01-01\",\n  \"endDate\": \"2024-01-31\",\n  \"searchTerm\": \"meeting\"\n}"
+      },
+      "id": "f6g7h8i9-j0k1-2345-fghi-456789012345",
+      "name": "Search Yahoo Calendar",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        1424,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:latest",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "2e263d2f-a41d-41e7-9bea-829fdef37137",
+      "name": "Ollama Llama 3.1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        592
+      ],
+      "credentials": {
+        "REDACTED_CREDENTIAL": true
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -400,
+        304
+      ],
+      "id": "34ee116f-bb2a-4513-9635-cbdb8e8fd072",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Yahoo Emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Yahoo Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Yahoo Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Yahoo Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Yahoo Folders": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Yahoo Files": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Yahoo File Content": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Yahoo Contact": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Yahoo Contacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Yahoo Calendar Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Yahoo Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Llama 3.1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Agent Trigger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "313da0f1-d5f1-43bc-9d4c-837968b8ea79",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "pGAXqHio746ahwLI",
+  "tags": []
+}

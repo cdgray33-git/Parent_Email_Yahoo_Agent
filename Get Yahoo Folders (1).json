@@ -1,0 +1,71 @@
+{
+  "name": "Get Yahoo Folders",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "7356948f-d621-45b9-b31d-8db5c36b4e85",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "folders-list-002",
+              "name": "folders",
+              "value": "=[\"INBOX\", \"Sent\", \"Drafts\", \"Trash\", \"Spam\"]",
+              "type": "array"
+            },
+            {
+              "id": "folders-account-003",
+              "name": "account",
+              "value": "cdgray33@yahoo.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fe64669e-96e3-4ba9-a5ff-a902385b27c1",
+      "name": "Return Folders",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Return Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6f248762-8bb0-4f60-8404-f0b5d3aa567e",
+  "meta": {
+    "instanceId": "d23992df5fe0b916478a004fbb075f9a51973e158f8fb1639b3125ac4157dd88"
+  },
+  "id": "3mz0e4BiRw438QVR",
+  "tags": []
+}
